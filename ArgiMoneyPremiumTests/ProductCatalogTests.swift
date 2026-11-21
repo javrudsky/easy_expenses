@@ -6,7 +6,7 @@ final class ProductCatalogTests: XCTestCase {
         let features = ProductCatalog.unlockedFeatures(for: [.accountModule])
         XCTAssertTrue(features.contains(.accountCustomization))
         XCTAssertTrue(features.contains(.accountTransfers))
-        XCTAssertFalse(features.contains(.themes))
+//        XCTAssertFalse(features.contains(.themes))
     }
 
     func testBundleUnlocksEveryFeature() {

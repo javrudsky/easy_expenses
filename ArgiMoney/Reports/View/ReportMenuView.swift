@@ -105,6 +105,7 @@ struct ReportMenuView: View {
             .background(.white, in: RoundedRectangle(cornerRadius: 17))
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("reports.item.\(report.id.replacingOccurrences(of: " ", with: "-").lowercased())")
     }
 
     private func isUnlocked(_ report: ReportType) -> Bool {
@@ -250,13 +251,14 @@ struct ReportMenuItemView: View {
     }
 
     private var budgetsView: some View {
-#if PREMIUM
-        BudgetsReportView(selection: $selection,
-                          dataset: dataset,
-                          analytics: analytics)
-#else
-        PremiumReportsGate(report: .budgets)
-#endif
+        SomethingHappenView()
+//#if PREMIUM
+//        BudgetsReportView(selection: $selection,
+//                          dataset: dataset,
+//                          analytics: analytics)
+//#else
+//        PremiumReportsGate(report: .budgets)
+//#endif
     }
 
     private var accountsView: some View {
@@ -268,11 +270,12 @@ struct ReportMenuItemView: View {
     }
 
     private var insightsView: some View {
-#if PREMIUM
-        InsightsReportView(analytics: analytics)
-#else
-        PremiumReportsGate(report: .insights)
-#endif
+        SomethingHappenView()
+//#if PREMIUM
+//        InsightsReportView(analytics: analytics)
+//#else
+//        PremiumReportsGate(report: .insights)
+//#endif
     }
 }
 

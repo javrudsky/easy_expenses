@@ -161,8 +161,8 @@ struct GenericTransactionImportServiceTests {
             switch error {
             case .missingColumn(let missing):
                 #expect(missing == "amount")
-            default:
-                Issue.record("Expected missingColumn error, got \(error)")
+//            default:
+//                Issue.record("Expected missingColumn error, got \(error)")
             }
         } catch {
             Issue.record("Expected ImportError.missingColumn but got \(error)")

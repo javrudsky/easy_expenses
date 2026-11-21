@@ -136,7 +136,7 @@ final class DefaultAudioRecordingViewModel: AudioRecordingViewModel {
     
     func reloadTotals() async {
         let calendar = Calendar.current
-        let now = Date()
+        let now = AppClock.now
         let firstMonthDay = calendar.date(from: calendar.dateComponents([.year, .month], from: now)) ?? now
         let from = firstMonthDay.timeIntervalSince1970
         let to = now.timeIntervalSince1970

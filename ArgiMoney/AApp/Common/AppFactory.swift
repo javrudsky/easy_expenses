@@ -35,11 +35,16 @@ protocol AppFactory {
 }
 
 struct DefaultAppFactory: AppFactory {
-    
-    
     let modelContainer: ModelContainer
+    private let valueStore: any ValueStore
+    private let useUITestDoubles: Bool
+
     init(modelContainer: ModelContainer? = nil,
-         inMemory: Bool = false) throws {
+         inMemory: Bool = false,
+         valueStore: any ValueStore = DefaultValueStore(),
+         useUITestDoubles: Bool = false) throws {
+        self.valueStore = valueStore
+        self.useUITestDoubles = useUITestDoubles
         if let mc = modelContainer {
             self.modelContainer = mc
         } else {
@@ -86,16 +91,22 @@ struct DefaultAppFactory: AppFactory {
     }
         
     func createAudioTranscriber() -> AudioTranscriber {
+#if DEBUG
+        if useUITestDoubles { return UITestAudioTranscriber() }
+#endif
         return DictationSpeechTranscriber()
     }
 
     func createInputParser() -> InputParser {
+#if DEBUG
+        if useUITestDoubles { return UITestInputParser() }
+#endif
         //return DummyInputParser()
         return LLMParser()
     }
     
     func appValues() -> AppValues {
-        return DefaultAppValues(valueStore: DefaultValueStore())
+        return DefaultAppValues(valueStore: valueStore)
     }
     
     // MARK: - Main Actor definitions

@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct AudioTranscriberResult {
+struct AudioTranscriberResult: Sendable {
     let text: String
     let isFinal: Bool
     

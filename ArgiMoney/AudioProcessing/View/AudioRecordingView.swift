@@ -27,19 +27,23 @@ struct AudioRecordingView<VM: AudioRecordingViewModel>: View {
             MonthlyBalanceView(incomeAmount: viewModel.totals.income,
                                expensesAmount: viewModel.totals.expenses,
                                resultAmount: viewModel.totals.result,
-                               showingDetail: true)
+                               showingDetail: true,
+                               accessibilityPrefix: "home")
+                .accessibilityIdentifier("home.monthlySummary")
 
             characterCard
 
             Text(assistentMsg(isRec: viewModel.isRecording))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(theme.textSecondary)
+                .accessibilityIdentifier("home.recordStatus")
 
             micButton
 
             Text(recBottonMsg(isRec: viewModel.isRecording))
                 .font(.subheadline)
                 .foregroundStyle(theme.textSecondary)
+                .accessibilityIdentifier("home.recordHint")
 
             Spacer(minLength: 0)
         }
@@ -96,6 +100,7 @@ struct AudioRecordingView<VM: AudioRecordingViewModel>: View {
         }
         .frame(width: micSize, height: micSize)
         .accessibilityLabel(viewModel.isRecording ? "Recording in progress" : "Not recording")
+        .accessibilityIdentifier("home.recordButton")
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Press and hold to start recording. Slide left or right to cancel. Release to stop.")
         .onChange(of: viewModel.isRecording) { _, recording in

@@ -55,12 +55,12 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
 
 struct ReportDateSelection {
     var period: ReportPeriod = .month
-    var from: Date = Calendar.current.startOfDay(for: .now)
-    var to: Date = .now
+    var from: Date = Calendar.current.startOfDay(for: AppClock.now)
+    var to: Date = AppClock.now
 
     var range: ReportRange {
         let calendar = Calendar.current
-        let today = Date()
+        let today = AppClock.now
         switch period {
         case .month:
             let start = calendar.dateInterval(of: .month, for: today)!.start

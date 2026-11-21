@@ -114,7 +114,7 @@ struct DefaultAppValues: AppValues {
     
     func transactionDefaults() -> TransactionDefaults {
         // TODO: Add a refresh check
-        return TransactionDefaults(date: Date().timeIntervalSince1970,
+        return TransactionDefaults(date: AppClock.now.timeIntervalSince1970,
                                    incomeCategory: incomeCategory(),
                                    expenseCategory: expenseCategory(),
                                    account: account())

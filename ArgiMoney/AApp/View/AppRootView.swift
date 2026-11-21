@@ -6,15 +6,41 @@ struct AppRootView: View {
     private let af: AppFactory
     private let dataStore: DataStore
     @Environment(\.theme) var theme: Theme
+    @State private var uiTestDataReady = true
     
     init(appFactory: AppFactory) {
         //_viewModel = StateObject(wrappedValue: di.makeTransactionsViewModel())
         self.af = appFactory
         self.dataStore = appFactory.dataStore()
+#if DEBUG
+        if UITestLaunchConfiguration.isEnabled {
+            _uiTestDataReady = State(initialValue: false)
+        } else {
+            self.setupDefaultsIfNeeded()
+        }
+#else
         self.setupDefaultsIfNeeded()
+#endif
     }
     
     var body: some View {
+        Group {
+            if uiTestDataReady {
+                appTabs
+            } else {
+                ProgressView("Preparing test data…")
+                    .task {
+#if DEBUG
+                        await UITestFixtureCatalog.seed(into: dataStore,
+                                                        fixtureName: UITestLaunchConfiguration.fixtureName)
+#endif
+                        uiTestDataReady = true
+                    }
+            }
+        }
+    }
+
+    private var appTabs: some View {
         TabView {
             Tab("Record", systemImage: "mic") {
                 try? createAudioRecordingView(dataStore: dataStore)
@@ -83,4 +109,3 @@ struct AppRootView: View {
     AppRootView(appFactory: af)
         .environment(FeatureAccessManager(service: purchaseService))
 }
-

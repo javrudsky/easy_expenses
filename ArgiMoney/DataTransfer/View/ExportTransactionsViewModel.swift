@@ -29,8 +29,8 @@ protocol ExportTransactionsViewModel: ObservableObject {
 final class DefaultExportTransactionsViewModel: ExportTransactionsViewModel {
     // Input controls mirrored from the view
     @Published var selectedRange: DateRange = .currentMonth
-    @Published var fromDate: Date = .now
-    @Published var toDate: Date = .now
+    @Published var fromDate: Date = AppClock.now
+    @Published var toDate: Date = AppClock.now
     @Published var errorMessage: String?
     @Published var isShareSheetVisible: Bool = false
     
@@ -70,12 +70,12 @@ final class DefaultExportTransactionsViewModel: ExportTransactionsViewModel {
     private func suggestedFileName() -> String {
         switch selectedRange {
         case .currentMonth:
-            let comps = Calendar.current.dateComponents([.year, .month], from: Date())
+            let comps = Calendar.current.dateComponents([.year, .month], from: AppClock.now)
             let year = comps.year ?? 0
             let month = comps.month ?? 0
             return "argi-transactions-\(year)-\(String(format: "%02d", month)).csv"
         case .currentYear:
-            let year = Calendar.current.component(.year, from: Date())
+            let year = Calendar.current.component(.year, from: AppClock.now)
             return "argi-transactions-\(year).csv"
         case .custom:
             let df = DateFormatter()

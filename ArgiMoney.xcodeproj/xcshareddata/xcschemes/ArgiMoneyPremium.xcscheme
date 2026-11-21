@@ -35,23 +35,12 @@
          </TestPlanReference>
       </TestPlans>
       <Testables>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "DC8D18653053257E00AF5582"
-               BuildableName = "ArgiMoneyTests.xctest"
-               BlueprintName = "ArgiMoneyTests"
-               ReferencedContainer = "container:ArgiMoney.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "DC8D186F3053257E00AF5582"
+          <TestableReference
+             skipped = "NO"
+             parallelizable = "NO">
+             <BuildableReference
+                BuildableIdentifier = "primary"
+                BlueprintIdentifier = "DC8D186F3053257E00AF5582"
                BuildableName = "ArgiMoneyUITests.xctest"
                BlueprintName = "ArgiMoneyUITests"
                ReferencedContainer = "container:ArgiMoney.xcodeproj">

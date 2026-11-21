@@ -78,6 +78,7 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
                     .foregroundStyle(.white)
                     .background(ArgiColors.blue)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .accessibilityIdentifier("dataTransfer.exportButton")
                 } else {
                     Button {
                        exportToCsv()
@@ -100,6 +101,7 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
                     .background(ArgiColors.blue)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                     .disabled(viewModel.isExporting)
+                    .accessibilityIdentifier("dataTransfer.exportButton")
                 }
                 
                 DataInfoBox(

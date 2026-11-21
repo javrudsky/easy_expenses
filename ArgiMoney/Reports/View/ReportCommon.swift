@@ -39,8 +39,10 @@ struct ReportPeriodPicker: View {
                             .background(selection.period == period ? ReportStyle.blue : .clear, in: Capsule())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("reports.period.\(period.id.rawValue.lowercased())")
                 }
             }
+            .accessibilityIdentifier("reports.periodSelector")
             .padding(4)
             .background(.white.opacity(0.8), in: Capsule())
             if selection.period == .custom {
@@ -58,6 +60,7 @@ struct ReportPeriodPicker: View {
 
 struct ReportMetric: View {
     let title: String
+    let identifier: String
     let amount: Decimal
     let symbol: String
     let tint: Color
@@ -65,7 +68,11 @@ struct ReportMetric: View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: symbol).foregroundStyle(tint).font(.title3)
             Text(LocalizedStringKey(title)).font(.caption2).foregroundStyle(.secondary)
-            Text(amount.reportCurrency).font(.system(size: 14, weight: .bold)).minimumScaleFactor(0.6).lineLimit(1)
+            Text(amount.reportCurrency)
+                .font(.system(size: 14, weight: .bold))
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+                .accessibilityIdentifier("reports.metric.\(identifier).amount")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
@@ -79,9 +86,12 @@ struct ReportMetricStrip: View {
     let balance: Decimal
     var body: some View {
         HStack(spacing: 7) {
-            ReportMetric(title: String(localized: "Income"), amount: income, symbol: "arrow.up.right", tint: ReportStyle.green)
-            ReportMetric(title: String(localized: "Expenses"), amount: expenses, symbol: "arrow.down.right", tint: ReportStyle.red)
-            ReportMetric(title: String(localized: "Net Flow"), amount: balance, symbol: "equal", tint: ReportStyle.blue)
+            ReportMetric(title: String(localized: "Income"), identifier: "income",
+                         amount: income, symbol: "arrow.up.right", tint: ReportStyle.green)
+            ReportMetric(title: String(localized: "Expenses"), identifier: "expenses",
+                         amount: expenses, symbol: "arrow.down.right", tint: ReportStyle.red)
+            ReportMetric(title: String(localized: "Net Flow"), identifier: "net",
+                         amount: balance, symbol: "equal", tint: ReportStyle.blue)
         }
     }
 }

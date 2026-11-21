@@ -35,6 +35,7 @@
       }
     },
     "♛ Premium" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -159,6 +160,7 @@
       }
     },
     "Add transactions from a CSV file to your account." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -169,6 +171,7 @@
       }
     },
     "Add transactions from a CSV with date, category, account, detail and amount columns." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -209,6 +212,7 @@
       }
     },
     "Advanced Import" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -391,6 +395,7 @@
       }
     },
     "Before importing" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -443,6 +448,7 @@
       }
     },
     "Budgets are compared with spending in the selected period. Supply budgets for the same period length." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -736,6 +742,7 @@
       }
     },
     "Choose where to save or share your file, including Files, Mail, AirDrop and more." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -787,6 +794,7 @@
       }
     },
     "Could not create ModelContainer: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -817,6 +825,7 @@
       }
     },
     "Could not get default account" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -997,6 +1006,7 @@
       }
     },
     "Customize expense categories with your own names, symbols and colors." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1007,6 +1017,7 @@
       }
     },
     "Customize income categories with your own names, symbols and colors." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1140,6 +1151,7 @@
       }
     },
     "Duplicates" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1190,6 +1202,7 @@
       }
     },
     "English" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1220,6 +1233,7 @@
       }
     },
     "Error generating schema: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1240,6 +1254,7 @@
       }
     },
     "Error validation duplicate for transaction id: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1250,6 +1265,7 @@
       }
     },
     "Errors" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1371,6 +1387,7 @@
       }
     },
     "File name" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1401,6 +1418,7 @@
       }
     },
     "Free" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1573,6 +1591,7 @@
       }
     },
     "Import and export files are created and processed locally. We never send your financial data to our servers." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1633,6 +1652,7 @@
       }
     },
     "Import transactions from a flexible CSV without IDs, including category and account details." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1643,6 +1663,7 @@
       }
     },
     "Importing" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1824,6 +1845,7 @@
       }
     },
     "Manage multiple accounts with custom names, symbols and colors." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1975,6 +1997,7 @@
       }
     },
     "No budgets configured." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2218,6 +2241,9 @@
         }
       }
     },
+    "Preparing test data…" : {
+
+    },
     "Preparing..." : {
       "localizations" : {
         "es" : {
@@ -2371,6 +2397,7 @@
       }
     },
     "Result" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2401,6 +2428,7 @@
       }
     },
     "Review your transactions before adding them. Argi will check the file for errors and possible duplicates." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2431,6 +2459,7 @@
       }
     },
     "Save or share" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2552,6 +2581,7 @@
       }
     },
     "Spanish" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2935,6 +2965,7 @@
       }
     },
     "Transaction type" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3082,6 +3113,7 @@
       }
     },
     "Unknown error with category: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3092,6 +3124,7 @@
       }
     },
     "Unknown error: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3182,6 +3215,7 @@
       }
     },
     "Warnings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3222,6 +3256,7 @@
       }
     },
     "You MUST respond in Spanish. Responde siempre en español, usando un español neutro y claro." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3242,6 +3277,7 @@
       }
     },
     "Your data stays on your device" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {

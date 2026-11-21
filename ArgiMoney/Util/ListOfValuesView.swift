@@ -32,6 +32,7 @@ public struct ListOfValuesView<Value: Identifiable & Hashable>: View {
                         .textFieldStyle(.plain)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
+                        .accessibilityIdentifier("categories.searchField")
                     if !query.isEmpty {
                         Button {
                             query = ""

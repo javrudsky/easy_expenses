@@ -10,11 +10,13 @@ import SwiftUI
 
 struct MonthlyBalanceView: View {
     
+    @Environment(\.theme) private var theme
     var inAudioRecordig = true
     var incomeAmount: Decimal
     var expensesAmount: Decimal
     var resultAmount: Decimal
     @State var showingDetail = false
+    var accessibilityPrefix: String = "balance"
     
     
     var body: some View {
@@ -49,6 +51,7 @@ struct MonthlyBalanceView: View {
                         
                         summaryItem(
                             title: String(localized: "Income"),
+                            accessibilityIdentifier: "\(accessibilityPrefix).incomeTotal",
                             amount: incomeAmount,
                             symbol: "arrow.up",
                             color: .green
@@ -58,6 +61,7 @@ struct MonthlyBalanceView: View {
                         
                         summaryItem(
                             title: String(localized: "Expenses"),
+                            accessibilityIdentifier: "\(accessibilityPrefix).expenseTotal",
                             amount: expensesAmount,
                             symbol: "arrow.down",
                             color: .red
@@ -67,6 +71,12 @@ struct MonthlyBalanceView: View {
                         
                     }
                 }
+                .background(
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(Color.white)
+                )
+                .padding(2)
+//                .safeAreaPadding(20)
             }
             
         }
@@ -74,10 +84,20 @@ struct MonthlyBalanceView: View {
         // Animate the frame change
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: showingDetail)
         .padding(8)
-        .background(
-            Color(uiColor: .secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 18)
-        )
+        .background {
+            RoundedRectangle(cornerRadius: 18)
+                .fill(
+                                        LinearGradient(
+                        colors: [
+                            theme.brandPrimary.opacity(0.04),
+                            theme.brandPrimary.opacity(0.13)
+                        ],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+        }
+
         .overlay {
             RoundedRectangle(cornerRadius: 20)
                 .strokeBorder(Color.gray.opacity(0.08))
@@ -103,14 +123,16 @@ struct MonthlyBalanceView: View {
                     .minimumScaleFactor(0.65)
                     .contentTransition(.numericText())
                     .layoutPriority(1)
+                    .accessibilityIdentifier("\(accessibilityPrefix).resultTotal")
             }
         }
-        .padding(.horizontal, 15)
+        .padding(.leading, 15)
         .padding(.top, 2)
     }
     
     private func summaryItem(
         title: String,
+        accessibilityIdentifier: String,
         amount: Decimal,
         symbol: String,
         color: Color
@@ -138,21 +160,22 @@ struct MonthlyBalanceView: View {
                 .foregroundStyle(
                     title == "Result" ? color : .primary
                 )
-            
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
                 .layoutPriority(1)
+                .accessibilityIdentifier(accessibilityIdentifier)
+                .padding(.trailing, 5)
         }
         .frame(minHeight: 35)
     }
     
     private var month: String {
-        return Date.now.formatted(.dateTime.month(.abbreviated)).capitalized
+        return AppClock.now.formatted(.dateTime.month(.abbreviated)).capitalized
     }
     
     private var year: String {
-        return Date.now.formatted(.dateTime.year())
+        return AppClock.now.formatted(.dateTime.year())
     }
 
     private var headerTitle: String {

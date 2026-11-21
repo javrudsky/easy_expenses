@@ -9,7 +9,7 @@ import Foundation
 import SwiftUI
 
 struct SettingsView: View {
-    @AppStorage("transactionGrouping")
+    @AppStorage("transactionGrouping", store: AppPreferences.userDefaults)
     private var transactionGrouping: TransactionGrouping = .day
     
     var body: some View {
@@ -21,6 +21,7 @@ struct SettingsView: View {
                             Text(grouping.title).tag(grouping)
                         }
                     }
+                    .accessibilityIdentifier("settings.transactionGrouping")
                 }
                 Section("Premium") {
                     NavigationLink {

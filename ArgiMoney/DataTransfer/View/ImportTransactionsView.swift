@@ -68,6 +68,7 @@ struct ImportTransactionsView<VM: ImportTransactionsViewModel>: View {
                     .background(ArgiColors.green)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                     .padding(.top, 8)
+                    .accessibilityIdentifier("dataTransfer.chooseImportFile")
                 }
                 .frame(maxWidth: .infinity)
                 .padding(24)

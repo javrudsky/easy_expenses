@@ -42,6 +42,7 @@ struct DataManagementView: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("dataTransfer.exportButton")
 
                     NavigationLink {
                         try? createImportTransactionsView()
@@ -54,6 +55,7 @@ struct DataManagementView: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("dataTransfer.importButton")
 
                     NavigationLink {
                         genericImportDestination

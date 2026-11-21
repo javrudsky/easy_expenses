@@ -34,6 +34,8 @@ struct TransactionTypeToggle: View {
                 .foregroundStyle(type == .expense ? theme.brandPrimary : .secondary)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("transactionEditor.expenseType")
+            .accessibilityAddTraits(type == .expense ? .isSelected : [])
 
             Button {
                 type = .income
@@ -51,6 +53,8 @@ struct TransactionTypeToggle: View {
                 .foregroundStyle(type == .income ? theme.brandPrimary : .secondary)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("transactionEditor.incomeType")
+            .accessibilityAddTraits(type == .income ? .isSelected : [])
         }
         .background(.thinMaterial) // or Color(.systemBackground)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -59,9 +63,6 @@ struct TransactionTypeToggle: View {
                 .stroke(Color.secondary.opacity(0.2), lineWidth: 1)
         )
         .animation(.easeInOut(duration: 0.15), value: type)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Transaction type")
-        .accessibilityValue(type == .expense ? String(localized: "Expense") : String(localized: "Income"))
     }
 }
 

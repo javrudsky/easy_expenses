@@ -18,6 +18,13 @@
         "identifier" : "DCFF5A2230A3C41400E0F0DE",
         "name" : "ArgiMoneyPremiumTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:ArgiMoney.xcodeproj",
+        "identifier" : "DC8D186F3053257E00AF5582",
+        "name" : "ArgiMoneyUITests"
+      }
     }
   ],
   "version" : 1

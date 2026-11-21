@@ -48,7 +48,7 @@ struct TransactionFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
     
-    @State private var date: Date = .now
+    @State private var date: Date = AppClock.now
     @State private var inCategory: Category = AppDefaults.incomeCategory
     @State private var exCategory: Category = AppDefaults.expenseCategory
     
@@ -235,7 +235,6 @@ struct TransactionFormView: View {
 }
 
 #Preview {
-    let cf = try! DefaultAppFactory(inMemory: true)
     var cat = [AppDefaults.incomeCategory, Category(name: "Food", transactionType: .income, imageName: "fork.knife", rgbColor: "1.0, 0.0, 0.0, 1.0"), Category(name: "Fuel", transactionType: .income, imageName: "fuelpump.fill", rgbColor: "1.0, 0.65, 0.0, 1.0"), Category(name: "Rent", transactionType: .income, imageName: "house.fill", rgbColor: "0.29, 0.56, 0.89, 1.0")]
     let cfg = TransactionFormConfig(categories: [AppDefaults.incomeCategory], accounts: [])
     TransactionFormView(config: cfg, onComplete: { _ in })

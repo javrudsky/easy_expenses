@@ -64,9 +64,9 @@ struct CategoryGridView: View {
                             
                             if moreItems.count > 0 && item == items.last {
                                 
-                                Button {
-                                    showCatList = true
-                                } label: {
+                                 Button {
+                                     showCatList = true
+                                 } label: {
                                     
                                     ButtonGridLabel(label: String(localized: "More"), imageName: "ellipsis.circle", rgbColor: "0.0, 0.0, 0.0, 1.0")
                                     .popover(isPresented: $showCatList) {
@@ -80,9 +80,10 @@ struct CategoryGridView: View {
                                             }
                                         }
                                                          .containerRelativeFrame([.horizontal, .vertical])
-                                                         .presentationCompactAdaptation(.popover)
-                                                         .padding()
-                                    }
+                                     .presentationCompactAdaptation(.popover)
+                                     .padding()
+                                 }
+                                 .accessibilityIdentifier("categories.moreButton")
                                 }
                                 
                             }
@@ -95,6 +96,7 @@ struct CategoryGridView: View {
                 selectedColor: .accentColor,
                 isSelected: false
             ))
+            .accessibilityIdentifier("categories.picker")
         }
     }
     

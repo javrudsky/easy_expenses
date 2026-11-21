@@ -8,9 +8,11 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
     
     @StateObject private var viewModel: VM
     
-    @AppStorage("transactionGrouping")
+    @AppStorage("transactionGrouping", store: AppPreferences.userDefaults)
     private var grouping: TransactionGrouping = .day
     
+    @Environment(\.theme) private var theme
+
     @State private var searchText = ""
     @State private var selectedFilter: TransactionFilter = .all
     
@@ -87,7 +89,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
         viewModel.transactions.filter { tx in
             calendar.isDate(
                 Date(timeIntervalSince1970: tx.date),
-                equalTo: Date(),
+                equalTo: AppClock.now,
                 toGranularity: .month
             )
         }
@@ -116,7 +118,8 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
             MonthlyBalanceView(incomeAmount: monthlyIncome,
                               expensesAmount: monthlyExpenses,
                               resultAmount: monthlyResult,
-                              showingDetail: true)
+                              showingDetail: true,
+                              accessibilityPrefix: "transactions")
             searchAndFilter
         }
         .padding(.horizontal, 16)
@@ -185,6 +188,20 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                 reloadViewModel()
                 reloadData()
             }
+            .overlay(alignment: .topLeading) {
+#if DEBUG
+                if UITestLaunchConfiguration.isEnabled,
+                   !viewModel.categories.isEmpty,
+                   !viewModel.accounts.isEmpty {
+                    Text("Test data ready")
+                        .font(.system(size: 1))
+                        .frame(width: 1, height: 1)
+                        .opacity(0.01)
+                        .allowsHitTesting(false)
+                        .accessibilityIdentifier("transactions.dataReady")
+                }
+#endif
+            }
         }
     }
     
@@ -194,7 +211,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
         
         HStack {
             HStack(alignment: .center, spacing: 10) {
-                Text(Date.now.formatted(.dateTime.month(.abbreviated).year()))
+                Text(AppClock.now.formatted(.dateTime.month(.abbreviated).year()))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.secondary)
                 
@@ -236,13 +253,14 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
+        .accessibilityIdentifier("transactions.totalBalance")
         .background {
             RoundedRectangle(cornerRadius: 18)
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color.green.opacity(0.04),
-                            Color.green.opacity(0.13)
+                            theme.brandPrimary.opacity(0.04),
+                            theme.brandPrimary.opacity(0.13)
                         ],
                         startPoint: .leading,
                         endPoint: .trailing
@@ -267,6 +285,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                 TextField("Search transactions...", text: $searchText)
                     .font(.subheadline)
                     .autocorrectionDisabled()
+                    .accessibilityIdentifier("transactions.searchField")
             }
             .padding(.horizontal, 14)
             .frame(height: 38)
@@ -289,6 +308,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                     .background(.white, in: Circle())
             }
             .accessibilityLabel("Filter transactions")
+            .accessibilityIdentifier("transactions.filterButton")
         }
     }
     
@@ -323,7 +343,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                 }
             }
         }
-        .accessibilityIdentifier("transactions-list")
+        .accessibilityIdentifier("transactions.list")
     }
     
     private func groupHeader(_ group: TransactionGroup) -> some View {
@@ -405,6 +425,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("transactions.row.\(tx.id.uuidString)")
         .contextMenu {
             Button(role: .destructive) {
                 deleteTransaction(tx)
