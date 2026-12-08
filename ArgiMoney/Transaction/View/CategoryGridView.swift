@@ -67,7 +67,7 @@ struct CategoryGridView: View {
                             } label: {
                                 
                                 ButtonGridLabel(label: String(localized: "More"),
-                                                imageName: "ellipsis.circle",
+                                                imageName: "ellipsis",
                                                 rgbColor: theme.brandPrimary.toRGBAcsv())
                                 .popover(isPresented: $showCatList) {
                                     
@@ -131,10 +131,11 @@ struct ButtonGrid: View {
         Button {
             isSelected = true
         } label: {
-            ButtonGridLabel(label: value.name, imageName: value.imageName, rgbColor: value.rgbColor)
+            ButtonGridLabel(label: value.name,
+                            imageName: value.imageName,
+                            rgbColor: value.rgbColor)
         }
         .buttonStyle(ColoredGridButtonStyle(
-            //            normalColor: theme.neutralIcon.opacity(0.35),
             normalColor: theme.separator.opacity(0.2),
             selectedColor: theme.brandPrimary,
             isSelected: self.isSelected
@@ -150,7 +151,8 @@ struct ButtonGridLabel: View {
     
     init(label: String,
          imageName: String,
-         rgbColor: String) {
+         rgbColor: String,
+         isMore: Bool = false) {
         self.label = label
         self.imageName = imageName
         self.rgbColor = rgbColor
@@ -199,9 +201,6 @@ struct ColoredGridButtonStyle: ButtonStyle {
             )
             .overlay {
                 RoundedRectangle(cornerRadius: 18)
-                //                    .strokeBorder(isSelected ? selectedColor.opacity(0.8) : normalColor)
-                
-                //                                .stroke(theme.separator.opacity(0.2), lineWidth: 1)
                     .stroke(Color.gray.opacity(0.2), lineWidth: 1)
             }
             .foregroundStyle(isSelected ? theme.textPrimary : theme.textSecondary)
