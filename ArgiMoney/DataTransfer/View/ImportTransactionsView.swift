@@ -11,6 +11,7 @@ import UniformTypeIdentifiers
 
 struct ImportTransactionsView<VM: ImportTransactionsViewModel>: View {
     @ObservedObject private var viewModel: VM
+    @Environment(\.theme) private var theme
     @State private var showingFileImporter = false
     @State private var showingError = false
     @State private var isShowingPreview = false
@@ -22,13 +23,13 @@ struct ImportTransactionsView<VM: ImportTransactionsViewModel>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: AppLayout.sectionSpacing) {
                 HStack(spacing: 18) {
                     Image(systemName: "square.and.arrow.down")
                         .font(.system(size: 34))
-                        .foregroundStyle(ArgiColors.green)
+                        .foregroundStyle(theme.accentPositive)
                         .frame(width: 88, height: 88)
-                        .background(ArgiColors.green.opacity(0.10))
+                        .background(theme.accentPositive.opacity(0.10))
                         .clipShape(RoundedRectangle(cornerRadius: 22))
 
                     VStack(alignment: .leading, spacing: 8) {
@@ -37,14 +38,14 @@ struct ImportTransactionsView<VM: ImportTransactionsViewModel>: View {
 
                         Text(viewModel.format.subtitle)
                             .font(.subheadline)
-                            .foregroundStyle(ArgiColors.secondaryText)
+                            .foregroundStyle(theme.textSecondary)
                     }
                 }
 
-                VStack(spacing: 14) {
+                VStack(spacing: AppLayout.listRowSpacing) {
                     Image(systemName: "doc.text")
                         .font(.system(size: 42))
-                        .foregroundStyle(ArgiColors.green)
+                        .foregroundStyle(theme.accentPositive)
 
                     Text(viewModel.selectedFile?.lastPathComponent ?? String(localized: "Select a CSV file"))
                         .font(.headline)
@@ -52,7 +53,7 @@ struct ImportTransactionsView<VM: ImportTransactionsViewModel>: View {
 
                     Text(viewModel.format.fileHint)
                         .font(.subheadline)
-                        .foregroundStyle(ArgiColors.secondaryText)
+                        .foregroundStyle(theme.textSecondary)
                         .multilineTextAlignment(.center)
 
                     Button {
@@ -64,15 +65,15 @@ struct ImportTransactionsView<VM: ImportTransactionsViewModel>: View {
                             .padding()
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(.white)
-                    .background(ArgiColors.green)
+                    .foregroundStyle(theme.onBrandPrimary)
+                    .background(theme.accentPositive)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                     .padding(.top, 8)
                     .accessibilityIdentifier("dataTransfer.chooseImportFile")
                 }
                 .frame(maxWidth: .infinity)
-                .padding(24)
-                .background(ArgiColors.cardBackground)
+                .padding(AppLayout.cardPadding)
+                .background(theme.cardBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 22))
 
                 if viewModel.selectedFile != nil {
@@ -93,8 +94,8 @@ struct ImportTransactionsView<VM: ImportTransactionsViewModel>: View {
                             .padding()
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(.white)
-                    .background(ArgiColors.blue)
+                    .foregroundStyle(theme.onBrandPrimary)
+                    .background(theme.brandPrimary)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                     .disabled(viewModel.isImporting)
                 }
@@ -105,7 +106,7 @@ struct ImportTransactionsView<VM: ImportTransactionsViewModel>: View {
                     message: "Review your transactions before adding them. Argi will check the file for errors and possible duplicates."
                 )
             }
-            .padding(20)
+            .padding(AppLayout.screenPadding)
         }
         .navigationDestination(isPresented: $isShowingPreview) {
             ImportPreviewView(viewModel: viewModel,
@@ -122,7 +123,7 @@ struct ImportTransactionsView<VM: ImportTransactionsViewModel>: View {
                 }
             })
         }
-        .background(ArgiColors.background)
+        .background(theme.screenBackground.ignoresSafeArea())
         .navigationTitle(viewModel.format.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(

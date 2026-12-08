@@ -31,6 +31,7 @@ enum DateRange {
 struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
    
     @ObservedObject private var viewModel: VM
+    @Environment(\.theme) private var theme
    
     init(viewModel: VM) {
         self.viewModel = viewModel
@@ -38,7 +39,7 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
     
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: AppLayout.sectionSpacing) {
                 header
                 
                 VStack(spacing: 0) {
@@ -62,7 +63,7 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
                         }
                     }
                 }
-                .background(ArgiColors.cardBackground)
+                .background(theme.cardBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 20))
                 
                 exportSummary
@@ -75,8 +76,8 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
                             .padding()
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(.white)
-                    .background(ArgiColors.blue)
+                    .foregroundStyle(theme.onBrandPrimary)
+                    .background(theme.brandPrimary)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                     .accessibilityIdentifier("dataTransfer.exportButton")
                 } else {
@@ -97,8 +98,8 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
                         .padding()
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(.white)
-                    .background(ArgiColors.blue)
+                    .foregroundStyle(theme.onBrandPrimary)
+                    .background(theme.brandPrimary)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                     .disabled(viewModel.isExporting)
                     .accessibilityIdentifier("dataTransfer.exportButton")
@@ -115,9 +116,9 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
                 HStack(spacing: 14) {
                     Image(systemName: "chart.bar.fill")
                         .font(.title2)
-                        .foregroundStyle(ArgiColors.green)
+                        .foregroundStyle(theme.accentPositive)
                         .frame(width: 48, height: 48)
-                        .background(ArgiColors.green.opacity(0.10))
+                        .background(theme.accentPositive.opacity(0.10))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                     
                     VStack(alignment: .leading, spacing: 4) {
@@ -126,11 +127,11 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
                         
                         Text("The exported CSV file can be opened in Numbers, Excel and Google Sheets.")
                             .font(.caption)
-                            .foregroundStyle(ArgiColors.secondaryText)
+                            .foregroundStyle(theme.textSecondary)
                     }
                 }
             }
-            .padding(20)
+            .padding(AppLayout.screenPadding)
         }
         .sheet(isPresented: $viewModel.isShareSheetVisible) {
             if let url = viewModel.exportURL {
@@ -149,7 +150,7 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
         } message: {
             Text(viewModel.errorMessage ?? "")
         }
-        .background(ArgiColors.background)
+        .background(theme.screenBackground.ignoresSafeArea())
         .navigationTitle("Export")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -158,9 +159,9 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
         HStack(alignment: .center, spacing: 18) {
             Image(systemName: "square.and.arrow.up")
                 .font(.system(size: 34))
-                .foregroundStyle(ArgiColors.blue)
+                .foregroundStyle(theme.brandPrimary)
                 .frame(width: 88, height: 88)
-                .background(ArgiColors.blue.opacity(0.10))
+                .background(theme.subtleBrandBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 22))
             
             VStack(alignment: .leading, spacing: 8) {
@@ -169,7 +170,7 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
                 
                 Text("Create a CSV file with your transactions to save or share.")
                     .font(.subheadline)
-                    .foregroundStyle(ArgiColors.secondaryText)
+                    .foregroundStyle(theme.textSecondary)
             }
         }
     }
@@ -177,23 +178,23 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
     private func selectionRow(_ title: String, value: DateRange) -> some View {
         HStack {
             Text(LocalizedStringKey(title))
-                .foregroundStyle(ArgiColors.primaryText)
+                .foregroundStyle(theme.textPrimary)
             
             Spacer()
             
             Text(value.description)
-                .foregroundStyle(ArgiColors.secondaryText)
+                .foregroundStyle(theme.textSecondary)
             
             Image(systemName: "chevron.right")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(theme.textSecondary.opacity(0.7))
         }
         .padding(18)
         .contentShape(Rectangle())
     }
     
     private var exportSummary: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppLayout.sectionSpacing) {
             summaryRow("Transactions", value: "248", icon: "doc")
             if viewModel.selectedRange == .custom {
                 let summaryText = "\(viewModel.fromDate.uiFormat) to \(viewModel.toDate.uiFormat)"
@@ -203,8 +204,8 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
             }
             summaryRow("File name", value: "argi-transactions.csv", icon: "tag")
         }
-        .padding(20)
-        .background(ArgiColors.blue.opacity(0.05))
+        .padding(AppLayout.cardPadding)
+        .background(theme.faintBrandBackground)
         .clipShape(RoundedRectangle(cornerRadius: 20))
     }
     
@@ -212,10 +213,10 @@ struct ExportTransactionsView<VM: ExportTransactionsViewModel>: View {
         HStack(spacing: 14) {
             Image(systemName: icon)
                 .frame(width: 22)
-                .foregroundStyle(ArgiColors.secondaryText)
+                .foregroundStyle(theme.textSecondary)
             
             Text(LocalizedStringKey(title))
-                .foregroundStyle(ArgiColors.secondaryText)
+                .foregroundStyle(theme.textSecondary)
             
             Spacer()
             

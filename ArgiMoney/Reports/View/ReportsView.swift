@@ -4,6 +4,7 @@ import SwiftUI
 struct ReportsView<VM: ReportsViewModel>: View {
     @StateObject private var viewModel: VM
     private let embedInNavigationStack: Bool
+    @Environment(\.theme) private var theme
 
     init(viewModel: VM,
          embedInNavigationStack: Bool = true) {
@@ -25,6 +26,7 @@ struct ReportsView<VM: ReportsViewModel>: View {
                                         description: Text(viewModel.errorMessage ?? String(localized: "Add transactions to see reports.")))
             }
         }
+        .background(theme.screenBackground.ignoresSafeArea())
         .onAppear {
             Task { await viewModel.load() }
         }

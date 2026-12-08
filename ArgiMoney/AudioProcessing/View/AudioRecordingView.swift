@@ -45,7 +45,7 @@ struct AudioRecordingView<VM: AudioRecordingViewModel>: View {
                 .foregroundStyle(theme.textSecondary)
                 .accessibilityIdentifier("home.recordHint")
 
-            Spacer(minLength: 0)
+            Spacer(minLength: 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding()
@@ -65,7 +65,7 @@ struct AudioRecordingView<VM: AudioRecordingViewModel>: View {
     private var characterCard: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 50)
-                .fill(theme.cardBackground)
+                .fill(theme.charCardBackground)
                 .offset(y: -14)
 
             Image(viewModel.isRecording ? "argi_listening" : "argi_waiting")
@@ -96,7 +96,7 @@ struct AudioRecordingView<VM: AudioRecordingViewModel>: View {
 
             Image(systemName: viewModel.isRecording ? "stop.fill" : "mic.fill")
                 .font(.system(size: micSize * 0.3, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(theme.onBrandPrimary)
         }
         .frame(width: micSize, height: micSize)
         .accessibilityLabel(viewModel.isRecording ? "Recording in progress" : "Not recording")

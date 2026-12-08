@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct DataFeatureCard: View {
+    @Environment(\.theme) private var theme
     let title: String
     let subtitle: String
     let icon: String
@@ -19,33 +20,34 @@ struct DataFeatureCard: View {
                 .font(.system(size: 30, weight: .medium))
                 .foregroundStyle(color)
                 .frame(width: 80, height: 80)
-                .background(color.opacity(0.10))
+                .background(theme.subtleBrandBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 22))
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(LocalizedStringKey(title))
                     .font(.headline)
-                    .foregroundStyle(ArgiColors.primaryText)
+                    .foregroundStyle(theme.textPrimary)
 
                 Text(LocalizedStringKey(subtitle))
                     .font(.subheadline)
-                    .foregroundStyle(ArgiColors.secondaryText)
+                    .foregroundStyle(theme.textSecondary)
             }
 
             Spacer(minLength: 4)
 
             Image(systemName: "chevron.right")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(theme.textSecondary.opacity(0.7))
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ArgiColors.cardBackground)
+        .background(theme.cardBackground)
         .clipShape(RoundedRectangle(cornerRadius: 22))
     }
 }
 
 struct DataInfoBox: View {
+    @Environment(\.theme) private var theme
     let icon: String
     let title: String
     let message: String
@@ -54,7 +56,7 @@ struct DataInfoBox: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
                 .font(.title2)
-                .foregroundStyle(ArgiColors.blue)
+                .foregroundStyle(theme.brandPrimary)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(LocalizedStringKey(title))
@@ -62,12 +64,12 @@ struct DataInfoBox: View {
 
                 Text(LocalizedStringKey(message))
                     .font(.subheadline)
-                    .foregroundStyle(ArgiColors.secondaryText)
+                    .foregroundStyle(theme.textSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .background(ArgiColors.blue.opacity(0.07))
+        .background(theme.faintBrandBackground)
         .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 }

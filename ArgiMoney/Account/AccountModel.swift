@@ -19,7 +19,10 @@ final class AccountModel {
     @Relationship(deleteRule: .deny, inverse: \TransactionModel.account)
     var transactions: [TransactionModel]?
 
-    init(id: UUID = UUID(), name: String, imageName: String = "creditcard.fill", rgbColor: String = "0.29, 0.52, 1.0, 1.0") {
+    init(id: UUID = UUID(),
+         name: String,
+         imageName: String = AppDefaults.defaultAccountImage,
+         rgbColor: String = AppDefaults.defaultAccountColor) {
         self.id = id
         self.name = name
         self.imageName = imageName

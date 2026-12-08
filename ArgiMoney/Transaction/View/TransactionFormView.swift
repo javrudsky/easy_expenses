@@ -8,12 +8,8 @@
 import SwiftUI
 
 enum TransactionFormResult {
-    case created(date: Date,
-                 category: Category,
-                 detail: String,
-                 type: TransactionType,
-                 account: Account,
-                 amount: Decimal)
+    case created(date: Date, category: Category, detail: String,
+                 type: TransactionType, account: Account, amount: Decimal)
     case updated(Transaction)
     case cancelled
 }
@@ -29,7 +25,7 @@ struct TransactionFormConfig {
     var crudOperation: CRUDOperation
     var categories: [Category]
     var accounts: [Account]
-    
+
     init(transaction: Transaction? = nil,
          crudOperation: CRUDOperation = .create,
          categories: [Category],
@@ -44,198 +40,309 @@ struct TransactionFormConfig {
 struct TransactionFormView: View {
     var onComplete: (TransactionFormResult) -> Void
     private let cfg: TransactionFormConfig
-    
+    private let isPresented: Bool
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
-    
+
     @State private var date: Date = AppClock.now
     @State private var inCategory: Category = AppDefaults.incomeCategory
     @State private var exCategory: Category = AppDefaults.expenseCategory
-    
-    @State private var detail: String = ""
+    @State private var detail = ""
     @State private var type: TransactionType = .expense
-    @State private var account: Account = Account(id: UUID(), name: "", imageName: "creditcard.fill", rgbColor: "0.29, 0.52, 1.0, 1.0")
-    @State private var amountText: String = ""
-    
-    @State private var showCatList: Bool = false
-    private var isPresented: Bool
-    
-    enum Field {
-        case amount
-        case detail
-    }
+    @State private var account = Account(id: UUID(), name: "", imageName: "creditcard.fill",
+                                        rgbColor: AppDefaults.defaultAccountColor)
+    @State private var amountText = ""
+
+    private enum Field: Hashable { case amount, detail }
     @FocusState private var focusedField: Field?
-    
+
     init(config: TransactionFormConfig,
          isPresented: Bool = false,
          onComplete: @escaping (TransactionFormResult) -> Void) {
         self.cfg = config
-        self.onComplete = onComplete
         self.isPresented = isPresented
+        self.onComplete = onComplete
     }
-    
+
     var body: some View {
         NavigationStack {
-            Form {
-                Section("") {
-                    
-                    DatePicker("", selection: $date, displayedComponents: [.date])
-                    TransactionTypeToggle(type: $type)
-                    VStack(alignment: .leading) {
-                        Text("Amount")
-                        
-                        TextField("0.00", text: $amountText)
-                            .keyboardType(.decimalPad) // Shows numeric keyboard with decimal point
-                            .focused($focusedField, equals: .amount)
-                            .safeAreaPadding(.all, 5.0)
-                            .themedTextField()
-                            .accessibilityIdentifier("transaction-amount")
-                            .onChange(of: amountText) { oldValue, newValue in
-                                amountText = filterInvalidCurrencyCharacters(newValue)
-                            }
-                    }
-                    
-                    if type == .income {
-                        CategoryGridView(items: cfg.categories.filter { $0.transactionType == .income },
-                                         value: $inCategory)
-                        .frame(maxHeight: .infinity)
-                        .frame(maxWidth: .infinity)
-                        .padding(.all, 0.0)
-                        
-                    } else {
-                        CategoryGridView(items: cfg.categories.filter { $0.transactionType == .expense },
-                                         value: $exCategory)
-                        .frame(maxHeight: .infinity)
-                        .frame(maxWidth: .infinity)
-                        .padding(.all, 0.0)
-                        
-                    }
-                    
-                    VStack(alignment: .leading) {
-                        Text("Description")
-                        TextEditor(text: $detail)
-                            .frame(height: 120)
-                            .backgroundStyle(Color(.systemGray))
-                            .focused($focusedField, equals: .detail)
-                            .themedTextField()
-                            .accessibilityIdentifier("transaction-detail")
-                    }
-                    
+            ScrollView {
+                VStack(spacing: 16) {
+                    detailsCard
+                    categoryCard
+                    descriptionCard
                 }
-                .listRowSpacing(1)
-                .listRowSeparator(.hidden)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 20)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(theme.screenBackground.ignoresSafeArea())
             .navigationTitle(cfg.transaction == nil
                              ? String(localized: "New Transaction")
                              : String(localized: "Edit Transaction"))
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 if isPresented {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button {
-                            dismissAndSend(.cancelled)
-                        } label: {
+                        Button { dismissAndSend(.cancelled) } label: {
                             Image(systemName: "xmark")
                         }
+                        .accessibilityIdentifier("cancel-transaction")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        if cfg.crudOperation == .update, var tx = cfg.transaction {
-                            tx.date = date.timeIntervalSince1970
-                            tx.category = selectedCategory()
-                            tx.detail = detail
-                            tx.transactionType = type
-                            tx.account = account
-                            // Necessary to create a decimal nummber when using "," as separator
-                            if let amount = Decimal(string: amountText.replacingOccurrences(of: ",", with: ".")) {
-                                tx.amount = amount
-                            }
-                            dismissAndSend(.updated(tx))
-                        } else {
-                            guard let amount = Decimal(string: amountText.replacingOccurrences(of: ",", with: ".")) else { return }
-                            dismissAndSend(.created(date: date,
-                                                    category: selectedCategory(),
-                                                    detail: detail,
-                                                    type: type,
-                                                    account: account,
-                                                    amount: amount))
-                        }
-                    } label: {
+                    Button(action: save) {
                         Image(systemName: "checkmark")
+                            .font(.headline)
                     }
                     .disabled(!isValid)
                     .accessibilityIdentifier("save-transaction")
                 }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { focusedField = nil }
+                }
             }
-            .onTapGesture {
-                focusedField = nil
-            }
-            .onAppear { populateFromTransactionIfNeeded() }
+            .onAppear(perform: populateFromTransactionIfNeeded)
         }
     }
-    
+
+    private var detailsCard: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                fieldIcon("calendar")
+                Text("Date")
+                Spacer(minLength: 8)
+                DatePicker("Date", selection: $date, displayedComponents: [.date])
+                    .labelsHidden()
+                    .fixedSize()
+                    .accessibilityIdentifier("transaction-date")
+            }
+            .padding(.vertical, 12)
+
+            cardDivider
+
+            HStack(spacing: 12) {
+                fieldIcon("arrow.up.arrow.down")
+                TransactionTypeToggle(type: $type)
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(.vertical, 12)
+
+            cardDivider
+
+            HStack(spacing: 12) {
+                fieldIcon("dollarsign.circle")
+                Text("Amount")
+                Spacer(minLength: 8)
+                TextField("0,00", text: $amountText)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .focused($focusedField, equals: .amount)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 9)
+                    .frame(maxWidth: 170)
+                            .background(theme.cardBackground)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(theme.separator.opacity(0.45), lineWidth: 1)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .accessibilityIdentifier("transaction-amount")
+                    .onChange(of: amountText) { _, newValue in
+                        let filtered = filterInvalidCurrencyCharacters(newValue)
+                        if amountText != filtered { amountText = filtered }
+                    }
+            }
+            .padding(.vertical, 12)
+
+            cardDivider
+
+            HStack(spacing: 12) {
+                fieldIcon("wallet.pass")
+                Text("Account")
+                Spacer(minLength: 8)
+                if cfg.accounts.isEmpty {
+                    Text("No accounts")
+                        .foregroundStyle(theme.textSecondary)
+                } else {
+                    Menu {
+                        ForEach(cfg.accounts, id: \.id) { option in
+                            Button {
+                                account = option
+                            } label: {
+                                if option.id == account.id {
+                                    Label(option.name, systemImage: "checkmark")
+                                } else {
+                                    Text(option.name)
+                                }
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(account.name)
+                                .lineLimit(1)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .foregroundStyle(theme.textPrimary)
+                    }
+                    .accessibilityIdentifier("transaction-account")
+                }
+            }
+            .padding(.vertical, 12)
+        }
+        .padding(.horizontal, 16)
+        .cardSurface(background: theme.cardBackground)
+    }
+
+    private var categoryCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                fieldIcon("square.grid.2x2")
+                Text("Category")
+                    .font(.headline)
+            }
+            // Retain CategoryGridView's existing 3-column layout, selected
+            // category styling, and More popover/list implementation.
+            if type == .income {
+                CategoryGridView(
+                    items: cfg.categories.filter { $0.transactionType == .income },
+                    value: $inCategory
+                )
+                .frame(maxWidth: .infinity)
+            } else {
+                CategoryGridView(
+                    items: cfg.categories.filter { $0.transactionType == .expense },
+                    value: $exCategory
+                )
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(14)
+        .cardSurface(background: theme.cardBackground)
+    }
+
+    private var descriptionCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Description")
+                .font(.headline)
+            TextEditor(text: $detail)
+                .frame(minHeight: 80)
+                .scrollContentBackground(.hidden)
+                .padding(6)
+                .background(theme.cardBackground)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .focused($focusedField, equals: .detail)
+                .accessibilityIdentifier("transaction-detail")
+        }
+        .padding(16)
+        .cardSurface(background: theme.cardBackground)
+    }
+
+    private var cardDivider: some View {
+        Divider().padding(.leading, 44)
+    }
+
+    private func fieldIcon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .medium))
+            .foregroundStyle(theme.textPrimary)
+            .frame(width: 32, height: 32)
+            .background(theme.tertiaryBackground)
+            .clipShape(RoundedRectangle(cornerRadius: 9))
+    }
+
     private func selectedCategory() -> Category {
-        return type == .income ? inCategory : exCategory
+        type == .income ? inCategory : exCategory
     }
-    
+
+    private var parsedAmount: Decimal? {
+        let decimalSeparator = Locale.current.decimalSeparator ?? "."
+        let normalized = amountText.replacingOccurrences(of: decimalSeparator, with: ".")
+        return Decimal(string: normalized, locale: Locale(identifier: "en_US_POSIX"))
+    }
+
     private var isValid: Bool {
-        return Decimal(string: amountText) != nil
+        guard let amount = parsedAmount, amount > 0 else { return false }
+        return cfg.accounts.contains(where: { $0.id == account.id })
     }
-    
+
+    private func save() {
+        guard let amount = parsedAmount, isValid else { return }
+        if cfg.crudOperation == .update, var tx = cfg.transaction {
+            tx.date = date.timeIntervalSince1970
+            tx.category = selectedCategory()
+            tx.detail = detail
+            tx.transactionType = type
+            tx.account = account
+            tx.amount = amount
+            dismissAndSend(.updated(tx))
+        } else {
+            dismissAndSend(.created(date: date,
+                                    category: selectedCategory(),
+                                    detail: detail,
+                                    type: type,
+                                    account: account,
+                                    amount: amount))
+        }
+    }
+
     private func populateFromTransactionIfNeeded() {
         if let tx = cfg.transaction {
             date = Date(timeIntervalSince1970: tx.date)
             detail = tx.detail ?? ""
             type = tx.transactionType
             account = tx.account
-            let grpSep = Locale.current.groupingSeparator ?? ","
-            amountText = tx.amount.formatted().replacingOccurrences(of: grpSep, with: "")
+            let separator = Locale.current.decimalSeparator ?? "."
+            amountText = NSDecimalNumber(decimal: tx.amount)
+                .stringValue.replacingOccurrences(of: ".", with: separator)
             inCategory = populateCategory(cfg.categories, transactionType: .income, current: tx.category)
             exCategory = populateCategory(cfg.categories, transactionType: .expense, current: tx.category)
         } else {
-            inCategory = populateCategory(cfg.categories, transactionType: .income, current: AppDefaults.incomeCategory)
-            exCategory = populateCategory(cfg.categories, transactionType: .expense, current: AppDefaults.expenseCategory)
+            account = cfg.accounts.first ?? account
+            inCategory = populateCategory(cfg.categories, transactionType: .income,
+                                          current: AppDefaults.incomeCategory)
+            exCategory = populateCategory(cfg.categories, transactionType: .expense,
+                                          current: AppDefaults.expenseCategory)
         }
     }
-    
-    private func populateCategory(_ categories: [Category], transactionType: TransactionType, current: Category) -> Category {
+
+    private func populateCategory(_ categories: [Category],
+                                  transactionType: TransactionType,
+                                  current: Category) -> Category {
         let filtered = categories.filter { $0.transactionType == transactionType }
-        let cat = filtered.first(where: { $0.id == current.id })
-        return cat ?? filtered.first ?? current
+        return filtered.first(where: { $0.id == current.id }) ?? filtered.first ?? current
     }
-    
+
     private func dismissAndSend(_ result: TransactionFormResult) {
         dismiss()
         onComplete(result)
     }
-    
-    
-    private func filterInvalidCurrencyCharacters(_ input: String) -> String {
-        let sep = Locale.current.decimalSeparator ?? "."
-        let sepChar = Character(sep)
-        // 1. Allow only numbers and the local decimal separator (dot or comma)
-        let filtered = input.filter { $0.isNumber || $0 == sepChar }
 
-        // 2. Prevent multiple decimal points
-        let components = filtered.components(separatedBy: CharacterSet(charactersIn: sep))
-        if components.count > 2 {
-            // Keep only the first part and the second part
-            return "\(components[0])\(sep)\(components[1])"
-        }
-        
-        // 3. Limit to exactly 2 decimal places maximum
-        if components.count == 2, components[1].count > 2 {
-            let cents = String(components[1].prefix(2))
-            return "\(components[0])\(sep)\(cents)"
-        }
-        
-        return filtered
+    private func filterInvalidCurrencyCharacters(_ input: String) -> String {
+        let separator = Locale.current.decimalSeparator ?? "."
+        let allowed = input.filter { $0.isNumber || String($0) == separator }
+        let parts = allowed.components(separatedBy: separator)
+        guard parts.count > 1 else { return allowed }
+        return parts[0] + separator + String(parts[1].prefix(2))
+    }
+}
+
+private extension View {
+    func cardSurface(background: Color) -> some View {
+        self
+            .background(background)
+            .clipShape(RoundedRectangle(cornerRadius: 18))
     }
 }
 
 #Preview {
-    var cat = [AppDefaults.incomeCategory, Category(name: "Food", transactionType: .income, imageName: "fork.knife", rgbColor: "1.0, 0.0, 0.0, 1.0"), Category(name: "Fuel", transactionType: .income, imageName: "fuelpump.fill", rgbColor: "1.0, 0.65, 0.0, 1.0"), Category(name: "Rent", transactionType: .income, imageName: "house.fill", rgbColor: "0.29, 0.56, 0.89, 1.0")]
-    let cfg = TransactionFormConfig(categories: [AppDefaults.incomeCategory], accounts: [])
-    TransactionFormView(config: cfg, onComplete: { _ in })
+    TransactionFormView(
+        config: TransactionFormConfig(
+            categories: [AppDefaults.incomeCategory, AppDefaults.expenseCategory],
+            accounts: []
+        ),
+        onComplete: { _ in }
+    )
 }

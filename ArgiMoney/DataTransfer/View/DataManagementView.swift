@@ -10,6 +10,7 @@ struct DataManagementView: View {
     let af: AppFactory
     let ds: DataStore
     @Environment(FeatureAccessManager.self) private var access
+    @Environment(\.theme) private var theme
 
     init(factory: AppFactory,
          dataStore: DataStore) {
@@ -20,14 +21,14 @@ struct DataManagementView: View {
     var body: some View {
 //        NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: AppLayout.sectionSpacing) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Import & Export")
                             .font(.largeTitle.bold())
 
                         Text("Create a backup of your data or import transactions from a CSV file.")
                             .font(.subheadline)
-                            .foregroundStyle(ArgiColors.secondaryText)
+                            .foregroundStyle(theme.textSecondary)
                     }
                     .padding(.bottom, 12)
 
@@ -38,7 +39,7 @@ struct DataManagementView: View {
                             title: "Export",
                             subtitle: "Create a CSV file with your transactions to save or share.",
                             icon: "square.and.arrow.up",
-                            color: ArgiColors.blue
+                            color: theme.brandPrimary
                         )
                     }
                     .buttonStyle(.plain)
@@ -51,7 +52,7 @@ struct DataManagementView: View {
                             title: "Import",
                             subtitle: "Add transactions from a CSV file to your account.",
                             icon: "square.and.arrow.down",
-                            color: ArgiColors.green
+                            color: theme.accentPositive
                         )
                     }
                     .buttonStyle(.plain)
@@ -64,7 +65,7 @@ struct DataManagementView: View {
                             title: "Import Generic Format",
                             subtitle: "Add transactions from a CSV with date, category, account, detail and amount columns.",
                             icon: "tablecells",
-                            color: ArgiColors.green
+                            color: theme.accentPositive
                         )
                     }
                     .buttonStyle(.plain)
@@ -76,9 +77,9 @@ struct DataManagementView: View {
                     )
                     .padding(.top, 12)
                 }
-                .padding(20)
+                .padding(AppLayout.screenPadding)
             }
-            .background(ArgiColors.background)
+            .background(theme.screenBackground.ignoresSafeArea())
             .navigationTitle("Data")
             .navigationBarTitleDisplayMode(.inline)
 //        }
@@ -96,7 +97,7 @@ struct DataManagementView: View {
                     title: "Import Generic Format",
                     subtitle: "date, category, account, detail, amount",
                     icon: "tablecells",
-                    color: ArgiColors.green
+                    color: theme.accentPositive
                 )
                 .padding(.horizontal)
             }

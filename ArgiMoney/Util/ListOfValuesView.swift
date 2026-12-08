@@ -2,6 +2,7 @@ import SwiftUI
 
 /// A reusable list-of-values picker with built-in search.
 public struct ListOfValuesView<Value: Identifiable & Hashable>: View {
+    @Environment(\.theme) private var theme
     private let values: [Value]
     private let nameKeyPath: KeyPath<Value, String>
     private let onSelect: (Value) -> Void
@@ -27,7 +28,7 @@ public struct ListOfValuesView<Value: Identifiable & Hashable>: View {
             HStack {
                 HStack {
                     Image(systemName: "magnifyingglass")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                     TextField("Search", text: $query)
                         .textFieldStyle(.plain)
                         .autocorrectionDisabled()
@@ -37,7 +38,7 @@ public struct ListOfValuesView<Value: Identifiable & Hashable>: View {
                         Button {
                             query = ""
                         } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(theme.textSecondary)
                         }
                         .accessibilityLabel("Clear search")
                     }
@@ -63,9 +64,13 @@ public struct ListOfValuesView<Value: Identifiable & Hashable>: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .listStyle(.insetGrouped)
+            .listRowSpacing(AppLayout.listRowSpacing)
+            .listRowBackground(theme.listRowBackground)
+            .scrollContentBackground(.hidden)
+            .background(theme.screenBackground)
         }
-        .backgroundStyle(Color(.white).opacity(30))
-        .padding()
+        .background(theme.screenBackground.ignoresSafeArea())
+        .padding(AppLayout.screenPadding)
     }
 }
 

@@ -14,7 +14,7 @@ struct TransactionTypeToggle: View {
     
     @Binding var type: TransactionType
 
-    private let inactiveCircleGray = Color.gray.opacity(0.35) // mid–dark gray for inactive icon bg
+    private var inactiveCircleGray: Color { theme.neutralIcon.opacity(0.35) }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -24,14 +24,14 @@ struct TransactionTypeToggle: View {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.down.circle.fill")
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, type == .expense ? theme.brandPrimary : inactiveCircleGray)
+                        .foregroundStyle(theme.onBrandPrimary, type == .expense ? theme.brandPrimary : inactiveCircleGray)
                     Text("Expense")
                         .font(.subheadline.weight(.semibold))
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(type == .expense ? theme.brandPrimary.opacity(0.15) : Color.clear)
-                .foregroundStyle(type == .expense ? theme.brandPrimary : .secondary)
+                .foregroundStyle(type == .expense ? theme.brandPrimary : theme.textSecondary)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("transactionEditor.expenseType")
@@ -43,24 +43,24 @@ struct TransactionTypeToggle: View {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.up.circle.fill")
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, type == .income ? theme.brandPrimary : inactiveCircleGray)
+                        .foregroundStyle(theme.onBrandPrimary, type == .income ? theme.brandPrimary : inactiveCircleGray)
                     Text("Income")
                         .font(.subheadline.weight(.semibold))
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(type == .income ? theme.brandPrimary.opacity(0.15) : Color.clear)
-                .foregroundStyle(type == .income ? theme.brandPrimary : .secondary)
+                .foregroundStyle(type == .income ? theme.brandPrimary : theme.textSecondary)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("transactionEditor.incomeType")
             .accessibilityAddTraits(type == .income ? .isSelected : [])
         }
-        .background(.thinMaterial) // or Color(.systemBackground)
+        .background(.thinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(Color.secondary.opacity(0.2), lineWidth: 1)
+                .stroke(theme.separator.opacity(0.2), lineWidth: 1)
         )
         .animation(.easeInOut(duration: 0.15), value: type)
     }

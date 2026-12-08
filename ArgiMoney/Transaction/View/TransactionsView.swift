@@ -115,7 +115,9 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
     private var headerView: some View {
         VStack(spacing: 8) {
             totalBalanceCard
-            MonthlyBalanceView(incomeAmount: monthlyIncome,
+            MonthlyBalanceView(
+                inAudioRecordig: false,
+                incomeAmount: monthlyIncome,
                               expensesAmount: monthlyExpenses,
                               resultAmount: monthlyResult,
                               showingDetail: true,
@@ -125,7 +127,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 12)
-        .background(Color(uiColor: .systemGroupedBackground))
+        .background(theme.screenBackground)
     }
     
     // MARK: - Body
@@ -144,7 +146,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                         .padding(.bottom, 20)
                 }
             }
-            .background(Color(uiColor: .systemGroupedBackground))
+            .background(theme.screenBackground)
             .navigationTitle("Transactions")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -213,14 +215,14 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
             HStack(alignment: .center, spacing: 10) {
                 Text(AppClock.now.formatted(.dateTime.month(.abbreviated).year()))
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                 
                 Spacer(minLength: 8)
                 
                 Text(currency(monthlyResult))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(
-                        monthlyResult >= 0 ? .green : .red
+                        monthlyResult >= 0 ? theme.accentPositive : theme.accentNegative
                     )
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
@@ -236,40 +238,37 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
             HStack(alignment: .center, spacing: 10) {
                 Text("Total Balance")
                     .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                 
                 Spacer(minLength: 8)
                         
                 Text(currency(totalBalance))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(
-                        totalBalance >= 0 ? .green : .red
+                        totalBalance >= 0 ? theme.accentPositive : theme.accentNegative
                     )
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
                     .contentTransition(.numericText())
                     .layoutPriority(1)
+                    .padding(.trailing, 10)
+
             }
         }
-        .padding(.horizontal, 20)
+//        .padding(.horizontal, 20)
+        .padding(.leading, 20)
         .padding(.vertical, 14)
         .accessibilityIdentifier("transactions.totalBalance")
         .background {
             RoundedRectangle(cornerRadius: 18)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            theme.brandPrimary.opacity(0.04),
-                            theme.brandPrimary.opacity(0.13)
-                        ],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
+                .fill(theme.faintBrandBackground)
         }
         .overlay {
             RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(.white.opacity(0.8))
+                .strokeBorder(
+                    theme.separator.opacity(0.8),
+                    lineWidth: 1.0
+                )
         }
     }
     
@@ -280,7 +279,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
             
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
                 
                 TextField("Search transactions...", text: $searchText)
                     .font(.subheadline)
@@ -290,7 +289,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
             .padding(.horizontal, 14)
             .frame(height: 38)
             .background(
-                Color(uiColor: .secondarySystemGroupedBackground),
+                theme.cardBackground,
                 in: Capsule()
             )
             
@@ -303,9 +302,9 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
             } label: {
                 Image(systemName: "line.3.horizontal.decrease")
                     .font(.body.weight(.medium))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(theme.textPrimary)
                     .frame(width: 38, height: 38)
-                    .background(.white, in: Circle())
+                    .background(theme.cardBackground, in: Circle())
             }
             .accessibilityLabel("Filter transactions")
             .accessibilityIdentifier("transactions.filterButton")
@@ -336,8 +335,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                                 .padding(.leading, 56)
                         }
                         .background(
-                            .white,
-                            in: RoundedRectangle(cornerRadius: 16)
+                            theme.cardBackground,
                         )
                     }
                 }
@@ -352,20 +350,20 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                  ? .dateTime.day().month(.wide).year()
                  : .dateTime.month(.wide).year())
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(theme.textSecondary)
             
             Spacer()
             
             Text(currency(group.balance))
                 .font(.caption.weight(.medium))
                 .foregroundStyle(
-                    group.balance >= 0 ? .green : .red
+                    group.balance >= 0 ? theme.accentPositive : theme.accentNegative
                 )
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .background(
-            Color.blue.opacity(0.045),
+            theme.faintBrandBackground,
             in: RoundedRectangle(cornerRadius: 12)
         )
         .padding(.bottom, 4)
@@ -389,7 +387,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                 
                 Image(systemName: tx.category.imageName)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(theme.onBrandPrimary)
                     .frame(width: 36, height: 36)
                     .background(Color(rgbaCsv: tx.category.rgbColor),
                         in: Circle()
@@ -398,12 +396,12 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(tx.category.name)
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(theme.textPrimary)
                     
                     if let detail = tx.detail, !detail.isEmpty {
                         Text(detail)
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.textSecondary)
                             .lineLimit(1)
                     }
                 }
@@ -412,13 +410,13 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                 
                 Text(currency(tx.amount))
                     .font(.subheadline)
-                    .foregroundStyle(tx.isExpense ? .red : .green)
+                    .foregroundStyle(tx.isExpense ? theme.accentNegative : theme.accentPositive)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 
                 Image(systemName: "chevron.right")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(theme.textSecondary.opacity(0.7))
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)

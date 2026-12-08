@@ -4,6 +4,7 @@ import Combine
 
 struct ImportPreviewView<VM: ImportTransactionsViewModel>: View {
     @ObservedObject var viewModel: VM
+    @Environment(\.theme) private var theme
 
     let onCancel: () -> Void
     let onProceed: () -> Void
@@ -18,7 +19,7 @@ struct ImportPreviewView<VM: ImportTransactionsViewModel>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: AppLayout.sectionSpacing) {
                 header
 
                 if let summary = viewModel.summary {
@@ -37,15 +38,15 @@ struct ImportPreviewView<VM: ImportTransactionsViewModel>: View {
                             .padding()
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(.white)
-                    .background(ArgiColors.blue)
+                    .foregroundStyle(theme.onBrandPrimary)
+                    .background(theme.brandPrimary)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                     .disabled(viewModel.isImporting)
                 }
             }
-            .padding(20)
+            .padding(AppLayout.screenPadding)
         }
-        .background(ArgiColors.background)
+        .background(theme.screenBackground.ignoresSafeArea())
         .navigationTitle("Preview")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -54,9 +55,9 @@ struct ImportPreviewView<VM: ImportTransactionsViewModel>: View {
         HStack(spacing: 18) {
             Image(systemName: "doc.text.magnifyingglass")
                 .font(.system(size: 34))
-                .foregroundStyle(ArgiColors.blue)
+                .foregroundStyle(theme.brandPrimary)
                 .frame(width: 88, height: 88)
-                .background(ArgiColors.blue.opacity(0.10))
+                .background(theme.subtleBrandBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 22))
 
             VStack(alignment: .leading, spacing: 8) {
@@ -65,7 +66,7 @@ struct ImportPreviewView<VM: ImportTransactionsViewModel>: View {
 
                 Text("Check counts, issues and the log before proceeding.")
                     .font(.subheadline)
-                    .foregroundStyle(ArgiColors.secondaryText)
+                    .foregroundStyle(theme.textSecondary)
             }
         }
     }
@@ -101,7 +102,7 @@ struct ImportPreviewView<VM: ImportTransactionsViewModel>: View {
             .frame(maxWidth: .infinity)
         }
         .padding(18)
-        .background(ArgiColors.blue.opacity(0.06))
+            .background(theme.faintBrandBackground)
         .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 
@@ -112,21 +113,21 @@ struct ImportPreviewView<VM: ImportTransactionsViewModel>: View {
         return VStack(alignment: .leading, spacing: 10) {
             if hasIssues {
                 Grid {
-                    bubbleItem(icon: "xmark.octagon.fill", title: "Errors", value: "\(errors)", color: Color.red)
+                    bubbleItem(icon: "xmark.octagon.fill", title: "Errors", value: "\(errors)", color: theme.accentNegative)
                     Spacer()
-                    bubbleItem(icon: "exclamationmark.triangle.fill", title: "Warnings", value: "\(warnings)", color: Color.orange)
+                    bubbleItem(icon: "exclamationmark.triangle.fill", title: "Warnings", value: "\(warnings)", color: theme.statusWarning)
                 }
                 .frame(maxWidth: .infinity)
                 
                 Text("There were issues found in your file. You can proceed, but some items may be skipped or need attention.")
                     .font(.subheadline)
-                    .foregroundStyle(ArgiColors.secondaryText)
+                    .foregroundStyle(theme.textSecondary)
                     .frame(maxWidth: .infinity)
             } else {
                 HStack(spacing: 14) {
                     Image(systemName: "checkmark.circle.fill")
                     Text("Everything looks good! You're ready to import.")
-                        .foregroundStyle(ArgiColors.secondaryText)
+                        .foregroundStyle(theme.textSecondary)
                 }
                 .font(.subheadline)
                 .frame(maxWidth: .infinity)
@@ -134,19 +135,20 @@ struct ImportPreviewView<VM: ImportTransactionsViewModel>: View {
             }
         }
         .padding(18)
-        .background(hasIssues ? Color.red.opacity(0.06) : Color.green.opacity(0.06))
+        .background(hasIssues ? theme.accentNegative.opacity(0.06) : theme.accentPositive.opacity(0.06))
         .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 
-    private func bubbleItem(icon: String, title: String, value: String, color: Color = ArgiColors.blue) -> some View {
+    private func bubbleItem(icon: String, title: String, value: String, color: Color? = nil) -> some View {
+        let tint = color ?? theme.brandPrimary
         
-        GridRow {
+        return GridRow {
             Image(systemName: icon)
-                .foregroundStyle(color)
+                .foregroundStyle(tint)
                 .gridColumnAlignment(.leading)
 //                .gridCellAnchor(UnitPoint(x: 0.1, y: 0.5))
             Text(LocalizedStringKey(title))
-                .foregroundStyle(ArgiColors.secondaryText)
+                .foregroundStyle(theme.textSecondary)
                 .gridColumnAlignment(.leading)
             Text(value)
             .font(.headline)
@@ -162,12 +164,12 @@ struct ImportPreviewView<VM: ImportTransactionsViewModel>: View {
             Text(currentLog())
                     .font(.system(size: 12, weight: .regular, design: .monospaced))
                     .lineSpacing(2)
-                    .foregroundStyle(ArgiColors.secondaryText)
+                    .foregroundStyle(theme.textSecondary)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                     .fixedSize(horizontal: true, vertical: false)
                     .padding(12)
-                    .background(ArgiColors.cardBackground)
+                    .background(theme.cardBackground)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             .frame(minHeight: 120)

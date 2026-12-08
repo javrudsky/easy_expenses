@@ -51,6 +51,7 @@ struct ReportMenuView: View {
     let dataset: ReportDataset
     var embedInNavigationStack: Bool = true
     @Environment(FeatureAccessManager.self) private var access
+    @Environment(\.theme) private var theme
 
     @ViewBuilder
     var body: some View {
@@ -63,7 +64,7 @@ struct ReportMenuView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: AppLayout.sectionSpacing) {
                 Text("Free Reports").font(.headline).padding(.horizontal, 4)
                 ForEach(ReportType.allCases.filter { !$0.premium }) { report in
                     reportLink(report)
@@ -73,9 +74,9 @@ struct ReportMenuView: View {
                     reportLink(report)
                 }
             }
-            .padding(16)
+            .padding(AppLayout.screenPadding)
         }
-        .background(ReportStyle.background.ignoresSafeArea())
+        .background(theme.screenBackground.ignoresSafeArea())
         .navigationTitle("Reports")
     }
 
@@ -89,20 +90,20 @@ struct ReportMenuView: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: report.symbol)
-                    .foregroundStyle(ReportStyle.blue)
+                    .foregroundStyle(theme.brandPrimary)
                     .frame(width: 42, height: 42)
-                    .background(ReportStyle.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+                    .background(theme.subtleBrandBackground, in: RoundedRectangle(cornerRadius: 12))
                 Text(report.localizedTitle).font(.subheadline.weight(.semibold))
                 Spacer()
                 if report.premium {
                     Label("Premium", systemImage: "crown.fill")
-                        .font(.caption2.weight(.semibold)).foregroundStyle(.orange)
+                        .font(.caption2.weight(.semibold)).foregroundStyle(theme.statusWarning)
                 }
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(theme.textSecondary)
             }
-            .foregroundStyle(ReportStyle.ink)
+            .foregroundStyle(theme.textPrimary)
             .padding(14)
-            .background(.white, in: RoundedRectangle(cornerRadius: 17))
+            .background(theme.cardBackground, in: RoundedRectangle(cornerRadius: 17))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("reports.item.\(report.id.replacingOccurrences(of: " ", with: "-").lowercased())")
@@ -117,6 +118,7 @@ struct ReportMenuView: View {
 struct PremiumReportsGate: View {
     let report: ReportType
     @Environment(FeatureAccessManager.self) private var access
+    @Environment(\.theme) private var theme
 
     var body: some View {
         ScrollView {
@@ -150,6 +152,7 @@ struct PremiumReportsGate: View {
             }
             .padding()
         }
+        .background(theme.screenBackground.ignoresSafeArea())
         .navigationTitle(report.localizedTitle)
         .alert("Purchase information", isPresented: Binding(
             get: { access.lastError != nil },
@@ -165,19 +168,20 @@ struct PremiumReportsGate: View {
 struct ReportMenuItemView: View {
     let report: ReportType
     let dataset: ReportDataset
+    @Environment(\.theme) private var theme
     @State private var selection = ReportDateSelection()
 
     private var analytics: ReportAnalytics { .init(dataset: dataset, range: selection.range) }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: AppLayout.sectionSpacing) {
                 HStack {
                     Text(report.localizedTitle).font(.title2.bold())
                     Spacer()
                     Text(LocalizedStringKey(report.premium ? "♛ Premium" : "Free"))
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(report.premium ? .orange : ReportStyle.blue)
+                        .foregroundStyle(report.premium ? theme.statusWarning : theme.brandPrimary)
                 }
                 ReportPeriodPicker(selection: $selection)
                 switch report {
@@ -190,14 +194,14 @@ struct ReportMenuItemView: View {
 //                case .insights: insightsView
                 }
             }
-            .padding(16)
+            .padding(AppLayout.screenPadding)
         }
-        .background(ReportStyle.background.ignoresSafeArea())
+        .background(theme.screenBackground.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private var incomeView: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: AppLayout.sectionSpacing) {
             ReportMetricStrip(income: analytics.income, expenses: analytics.expenses, balance: analytics.net)
             ReportCard {
                 Text("Income vs. Expenses").font(.headline)
@@ -209,14 +213,14 @@ struct ReportMenuItemView: View {
                     Text("Net cash flow")
                     Spacer()
                     Text(analytics.net.reportCurrency).bold()
-                        .foregroundStyle(analytics.net >= 0 ? ReportStyle.green : ReportStyle.red)
+                        .foregroundStyle(analytics.net >= 0 ? theme.accentPositive : theme.accentNegative)
                 }
             }
         }
     }
 
     private var categoriesView: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: AppLayout.sectionSpacing) {
             ReportCard {
                 Text("Expense Distribution").font(.headline)
                 if analytics.categories.isEmpty {
@@ -281,6 +285,7 @@ struct ReportMenuItemView: View {
 
 struct ReportDonutChart: View {
     let slices: [ReportSlice<Category>]
+    @Environment(\.theme) private var theme
     var body: some View {
         Chart(slices) { slice in
             SectorMark(angle: .value("Amount", slice.amount.reportDouble), innerRadius: .ratio(0.64), angularInset: 2)
@@ -292,7 +297,7 @@ struct ReportDonutChart: View {
             VStack(spacing: 3) {
                 Text(slices.reduce(Decimal.zero) { $0 + $1.amount }.reportCurrency)
                     .font(.headline).minimumScaleFactor(0.7).lineLimit(1)
-                Text("Total Expenses").font(.caption2).foregroundStyle(.secondary)
+                Text("Total Expenses").font(.caption2).foregroundStyle(theme.textSecondary)
             }.padding(30)
         }
     }
@@ -301,6 +306,7 @@ struct ReportDonutChart: View {
 struct ReportTrendChart: View {
     let buckets: [ReportBucket]
     var line: Bool = false
+    @Environment(\.theme) private var theme
     var body: some View {
         Chart {
             ForEach(buckets) { bucket in
@@ -319,7 +325,7 @@ struct ReportTrendChart: View {
                 }
             }
         }
-        .chartForegroundStyleScale(["Income": ReportStyle.blue, "Expenses": .purple])
+        .chartForegroundStyleScale(["Income": theme.accentPositive, "Expenses": theme.accentNegative])
         .chartLegend(position: .top, alignment: .trailing)
         .frame(height: 210)
     }

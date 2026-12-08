@@ -9,6 +9,7 @@ import Foundation
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(\.theme) private var theme
     @AppStorage("transactionGrouping", store: AppPreferences.userDefaults)
     private var transactionGrouping: TransactionGrouping = .day
     
@@ -31,6 +32,10 @@ struct SettingsView: View {
                     }
                 }
             }
+            .listRowSpacing(AppLayout.listRowSpacing)
+            .listRowBackground(theme.listRowBackground)
+            .scrollContentBackground(.hidden)
+            .background(theme.screenBackground.ignoresSafeArea())
             .navigationTitle("Settings")
         }
     }

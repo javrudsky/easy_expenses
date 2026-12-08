@@ -6,13 +6,14 @@
 //
 
 import Foundation
+import SwiftUI
 
 struct AppDefaults {
     
-    static let defaultCategoryColor = "0.0, 0.0, 0.0, 1.0"
+    static let defaultCategoryColor = Theme(name: .default).brandPrimary.toRGBAcsv()
     static let defaultCategoryImage = "wallet.bifold.fill"
 
-    static let defaultAccountColor = "0.29, 0.52, 1.0, 1.0"
+    static let defaultAccountColor = Theme(name: .default).brandPrimary.toRGBAcsv()
     static let defaultAccountImage = "creditcard.fill"
 
     // Provide sensible defaults for first run

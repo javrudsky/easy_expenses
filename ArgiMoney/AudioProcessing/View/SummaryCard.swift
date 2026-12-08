@@ -9,6 +9,7 @@ import Foundation
 import SwiftUI
 
 struct SummaryCard: View {
+    @Environment(\.theme) private var theme
     var totals: TransactionTotals
     var widthFraction: CGFloat = 1.0
     var heightFraction: CGFloat? = nil
@@ -34,7 +35,7 @@ struct SummaryCard: View {
                     // Use a Menu if you want it actionable
                     Image(systemName: "chevron.down")
                         .font(.system(size: subtitleFontSize))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.textSecondary)
                         .accessibilityHidden(true)
                 }
 
@@ -42,10 +43,10 @@ struct SummaryCard: View {
                 HStack(spacing: 0) {
                     StatColumn(
                         icon: "arrow.up.right.circle.fill",
-                        iconColor: .green,
+                        iconColor: theme.accentPositive,
                         title: "Income",
                         value: totals.income,
-                        valueColor: .primary,
+                        valueColor: theme.textPrimary,
                         titleFontSize: subtitleFontSize,
                         valueFontSize: valueFontSize,
                         iconFontSize: iconFontSize
@@ -53,10 +54,10 @@ struct SummaryCard: View {
                     Divider().padding(.vertical, 6)
                     StatColumn(
                         icon: "arrow.down.right.circle.fill",
-                        iconColor: .red,
+                        iconColor: theme.accentNegative,
                         title: "Expenses",
                         value: totals.expenses,
-                        valueColor: .primary,
+                        valueColor: theme.textPrimary,
                         titleFontSize: subtitleFontSize,
                         valueFontSize: valueFontSize,
                         iconFontSize: iconFontSize
@@ -64,10 +65,10 @@ struct SummaryCard: View {
                     Divider().padding(.vertical, 6)
                     StatColumn(
                         icon: "equal.circle.fill",
-                        iconColor: totals.result >= 0 ? .green : .red,
+                        iconColor: totals.result >= 0 ? theme.accentPositive : theme.accentNegative,
                         title: "Result",
                         value: totals.result,
-                        valueColor: totals.result >= 0 ? .green : .red,
+                        valueColor: totals.result >= 0 ? theme.accentPositive : theme.accentNegative,
                         titleFontSize: subtitleFontSize,
                         valueFontSize: valueFontSize,
                         iconFontSize: iconFontSize
@@ -78,19 +79,21 @@ struct SummaryCard: View {
             .frame(width: w, height: h, alignment: .center)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color(.white))
+                    .fill(theme.cardBackground)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(Color(.separator), lineWidth: 0.5)
+                    .stroke(theme.separator, lineWidth: 0.5)
             )
-            .shadow(color: .black.opacity(0.05), radius: 8, y: 4)
+            .shadow(color: theme.shadowColor, radius: 8, y: 4)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top) // position inside GeometryReader
         }
     }
 }
 
 private struct StatColumn: View {
+    
+    @Environment(\.theme) private var theme
     let icon: String
     let iconColor: Color
     let title: String
@@ -108,7 +111,7 @@ private struct StatColumn: View {
                     .foregroundStyle(iconColor)
                 Text(LocalizedStringKey(title))
                     .font(.system(size: titleFontSize))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.textSecondary)
             }
             Text(value, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
                 .font(.system(size: valueFontSize, weight: .semibold, design: .rounded))

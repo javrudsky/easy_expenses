@@ -1,26 +1,27 @@
 import SwiftUI
 
 struct SomethingHappenView: View {
+    @Environment(\.theme) private var theme
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "exclamationmark.triangle")
                 .symbolRenderingMode(.hierarchical)
                 .font(.system(size: 56, weight: .regular))
-                .foregroundStyle(.yellow)
+                .foregroundStyle(theme.statusCaution)
                 .accessibilityHidden(true)
 
             Text("Sorry, something happened")
                 .font(.title3)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
 
             Text("Please try again in a moment.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.background)
+        .background(theme.screenBackground.ignoresSafeArea())
     }
 }
 

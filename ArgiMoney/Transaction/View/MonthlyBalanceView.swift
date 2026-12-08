@@ -23,30 +23,19 @@ struct MonthlyBalanceView: View {
         VStack {
             HStack {
                 collapsedMonthlyBalanceCard
-                Spacer()
-                Button {
-                    showingDetail.toggle()
-                } label: {
-                    Image(systemName: "chevron.down")
-                        .rotationEffect(.degrees(showingDetail ? 0 : -90))
-                        .animation(.easeInOut(duration: 0.2), value: showingDetail)
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(.gray)
-                        .frame(width: 10, height: 10)
-                }
-                .frame(minWidth: 30, minHeight: 10)
             }
-            
-            Spacer()
+            .padding(.leading, 5)
+            .padding(.trailing, 5)
+            .padding(.top, 2)
+            .frame(height: 40)
+            .background(
+                RoundedRectangle(cornerRadius: 18)
+                    .fill(theme.faintBrandBackground)
+            )
+
             
             if showingDetail {
                 HStack(spacing: 12) {
-                    
-                    Rectangle()
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(width: 1)
-                    
-                    
                     VStack(spacing: 0) {
                         
                         summaryItem(
@@ -54,7 +43,7 @@ struct MonthlyBalanceView: View {
                             accessibilityIdentifier: "\(accessibilityPrefix).incomeTotal",
                             amount: incomeAmount,
                             symbol: "arrow.up",
-                            color: .green
+                            color: theme.accentPositive
                         )
                         
                         Divider()
@@ -64,43 +53,24 @@ struct MonthlyBalanceView: View {
                             accessibilityIdentifier: "\(accessibilityPrefix).expenseTotal",
                             amount: expensesAmount,
                             symbol: "arrow.down",
-                            color: .red
+                            color: theme.accentNegative
                         )
-                        
-                        Divider()
                         
                     }
                 }
-                .background(
-                    RoundedRectangle(cornerRadius: 18)
-                        .fill(Color.white)
-                )
-                .padding(2)
-//                .safeAreaPadding(20)
             }
-            
         }
-        .frame(height: showingDetail ? 140 : 30)
+        .frame(height: showingDetail ? 120 : 40)
+        .padding(.bottom, showingDetail ? 10 : 0)
         // Animate the frame change
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: showingDetail)
-        .padding(8)
-        .background {
+        .background(
             RoundedRectangle(cornerRadius: 18)
-                .fill(
-                                        LinearGradient(
-                        colors: [
-                            theme.brandPrimary.opacity(0.04),
-                            theme.brandPrimary.opacity(0.13)
-                        ],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-        }
-
+                .fill(!showingDetail ? theme.screenBackground : theme.summaryCardBackground)
+        )
         .overlay {
-            RoundedRectangle(cornerRadius: 20)
-                .strokeBorder(Color.gray.opacity(0.08))
+            RoundedRectangle(cornerRadius: 18)
+                .strokeBorder(theme.separator.opacity(0.8))
         }
     }
     
@@ -110,24 +80,35 @@ struct MonthlyBalanceView: View {
             HStack(alignment: .center, spacing: 8) {
                 Text(headerTitle)
                     .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                
+                    .foregroundStyle(theme.textSecondary)
+
+                Image(systemName: "chevron.down")
+                    .rotationEffect(.degrees(showingDetail ? 0 : -90))
+                    .animation(.easeInOut(duration: 0.2), value: showingDetail)
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(theme.neutralIcon)
+                    .frame(width: 10, height: 10)
+
                 Spacer(minLength: 8)
                 
                 Text(String.currency(resultAmount))
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(
-                        resultAmount >= 0 ? .green : .red
+                        resultAmount >= 0 ? theme.accentPositive : theme.accentNegative
                     )
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
                     .contentTransition(.numericText())
                     .layoutPriority(1)
+                    .padding(.trailing, 5)
                     .accessibilityIdentifier("\(accessibilityPrefix).resultTotal")
             }
         }
         .padding(.leading, 15)
-        .padding(.top, 2)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            showingDetail.toggle()
+        }
     }
     
     private func summaryItem(
@@ -149,7 +130,7 @@ struct MonthlyBalanceView: View {
                         
             Text(title)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.textSecondary)
             
             Spacer(minLength: 4)
             
@@ -158,7 +139,7 @@ struct MonthlyBalanceView: View {
                     size: 15,
                 ))
                 .foregroundStyle(
-                    title == "Result" ? color : .primary
+                    title == "Result" ? color : theme.textPrimary
                 )
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -167,6 +148,7 @@ struct MonthlyBalanceView: View {
                 .accessibilityIdentifier(accessibilityIdentifier)
                 .padding(.trailing, 5)
         }
+        .padding(.leading, 10)
         .frame(minHeight: 35)
     }
     

@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 
 struct PremiumProductRow: View {
+    @Environment(\.theme) private var theme
     let product: PurchaseProduct
     let metadata: StoreProduct?
     let owned: Bool
@@ -25,16 +26,16 @@ struct PremiumProductRow: View {
             Image(metadata?.symbolName ?? "")
                 .resizable()
                 .frame(width: 60, height: 60)
-                .background(.blue.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
+                .background(theme.subtleBrandBackground, in: RoundedRectangle(cornerRadius: 12))
             VStack(alignment: .leading, spacing: 4) {
                 Text(metadata?.title ?? product.localizedTitle).font(.headline)
                 Text(metadata?.detail ?? String(localized: "One-time unlock"))
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    .font(.caption).foregroundStyle(theme.textSecondary).lineLimit(2)
             }
             Spacer(minLength: 4)
             if owned {
                     Label("Owned", systemImage: "checkmark.circle.fill")
-                    .font(.caption).foregroundStyle(.green)
+                    .font(.caption).foregroundStyle(theme.accentPositive)
             } else {
                 Button(action: action) {
                     if isBusy { ProgressView() }
@@ -52,18 +53,19 @@ struct PremiumProductRow: View {
 
 struct PremiumStoreView: View {
     @Environment(FeatureAccessManager.self) private var access
+    @Environment(\.theme) private var theme
     @State private var showingRestoreResult = false
 
     init() {}
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: AppLayout.sectionSpacing) {
                 VStack(alignment: .leading, spacing: 6) {
                     Label("Argi Premium", systemImage: "crown.fill")
-                        .font(.largeTitle.bold()).foregroundStyle(.primary)
+                        .font(.largeTitle.bold()).foregroundStyle(theme.textPrimary)
                     Text("Unlock the features you need. Pay once, no subscription.")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(theme.textSecondary)
                 }
                 .padding(.bottom, 4)
 
@@ -72,7 +74,7 @@ struct PremiumStoreView: View {
                 } else if case .failed = access.state {
                     Label("Unable to refresh purchases. Showing last known status.",
                           systemImage: "wifi.exclamationmark")
-                        .font(.caption).foregroundStyle(.orange)
+                        .font(.caption).foregroundStyle(theme.statusWarning)
                     Button("Retry") { Task { await access.refreshEntitlements() } }
                 }
 
@@ -89,10 +91,11 @@ struct PremiumStoreView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
                 Text("Purchases are linked to your App Store account. Previous individual purchases are not automatically credited toward the complete bundle.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(theme.textSecondary)
             }
-            .padding()
+            .padding(AppLayout.screenPadding)
         }
+        .background(theme.screenBackground.ignoresSafeArea())
         .navigationTitle("Premium")
         .alert("Purchase information", isPresented: Binding(
             get: { access.lastError != nil || showingRestoreResult },
@@ -115,6 +118,7 @@ struct PremiumStoreView: View {
 
 struct PremiumFeaturePreview<Preview: View>: View {
     @Environment(FeatureAccessManager.self) private var access
+    @Environment(\.theme) private var theme
     let feature: PremiumFeature
     let title: String
     let summary: String
@@ -129,7 +133,7 @@ struct PremiumFeaturePreview<Preview: View>: View {
     var body: some View {
         let product = ProductCatalog.product(for: feature)
         ScrollView {
-            VStack(spacing: 18) {
+            VStack(spacing: AppLayout.sectionSpacing) {
                 preview().allowsHitTesting(false).accessibilityHidden(true)
                     .frame(maxWidth: .infinity)
                     .overlay(alignment: .topTrailing) {
@@ -138,10 +142,10 @@ struct PremiumFeaturePreview<Preview: View>: View {
                             .background(.regularMaterial, in: Capsule())
                     }
                 Text(LocalizedStringKey(title)).font(.title2.bold())
-                Text(LocalizedStringKey(summary)).multilineTextAlignment(.center).foregroundStyle(.secondary)
+                Text(LocalizedStringKey(summary)).multilineTextAlignment(.center).foregroundStyle(theme.textSecondary)
                 if access.isUnlocked(feature) {
                     Label("Unlocked", systemImage: "checkmark.seal.fill")
-                        .foregroundStyle(.green)
+                        .foregroundStyle(theme.accentPositive)
                 } else {
                     Button {
                         Task { _ = await access.purchase(product) }
@@ -157,15 +161,17 @@ struct PremiumFeaturePreview<Preview: View>: View {
                     .disabled(access.busyProduct != nil || access.metadata(for: product) == nil)
                 }
             }
-            .padding()
+            .padding(AppLayout.screenPadding)
         }
-            .navigationTitle(LocalizedStringKey(title))
+        .background(theme.screenBackground.ignoresSafeArea())
+        .navigationTitle(LocalizedStringKey(title))
     }
 }
 
 /// Wraps the actual feature rather than duplicating access logic in each view.
 struct PremiumGate<Unlocked: View, Locked: View>: View {
     @Environment(FeatureAccessManager.self) private var access
+    @Environment(\.theme) private var theme
     let feature: PremiumFeature
     @ViewBuilder let unlocked: () -> Unlocked
     @ViewBuilder let locked: () -> Locked
@@ -179,5 +185,6 @@ struct PremiumGate<Unlocked: View, Locked: View>: View {
             else if access.isUnlocked(feature) { unlocked() }
             else { locked() }
         }
+        .background(theme.screenBackground.ignoresSafeArea())
     }
 }

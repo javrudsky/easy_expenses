@@ -46,7 +46,7 @@ struct CategoryGridView: View {
     
     var body: some View {
             let rows = items
-            Grid(horizontalSpacing: 5, verticalSpacing: 5) {
+            Grid(horizontalSpacing: AppLayout.gridSpacing, verticalSpacing: AppLayout.gridSpacing) {
                 ForEach(rows.chunked(into: 3), id: \.self) { row in
                     GridRow {
                         ForEach(row, id: \.self) { item in
@@ -68,7 +68,9 @@ struct CategoryGridView: View {
                                      showCatList = true
                                  } label: {
                                     
-                                    ButtonGridLabel(label: String(localized: "More"), imageName: "ellipsis.circle", rgbColor: "0.0, 0.0, 0.0, 1.0")
+                                    ButtonGridLabel(label: String(localized: "More"),
+                                                    imageName: "ellipsis.circle",
+                                                    rgbColor: theme.brandPrimary.toRGBAcsv())
                                     .popover(isPresented: $showCatList) {
                                         
                                         ListOfValuesView(values: moreItems.map { LovValue(id: $0.id, name: $0.name)},
@@ -92,8 +94,8 @@ struct CategoryGridView: View {
 
             }
             .buttonStyle(ColoredGridButtonStyle(
-                normalColor: Color(.systemGray6),
-                selectedColor: .accentColor,
+                normalColor: theme.listRowBackground,
+                selectedColor: theme.brandPrimary,
                 isSelected: false
             ))
             .accessibilityIdentifier("categories.picker")
@@ -113,6 +115,7 @@ struct CategoryGridView: View {
 
 struct ButtonGrid: View {
     var value: Category
+    @Environment(\.theme) private var theme
     @Binding var isSelected: Bool
     
     init(value: Category,
@@ -128,14 +131,15 @@ struct ButtonGrid: View {
             ButtonGridLabel(label: value.name, imageName: value.imageName, rgbColor: value.rgbColor)
         }
         .buttonStyle(ColoredGridButtonStyle(
-            normalColor: Color(.systemGray6),
-            selectedColor: .accentColor,
+            normalColor: theme.listRowBackground,
+            selectedColor: theme.brandPrimary,
             isSelected: self.isSelected
         ))
     }
 }
 
 struct ButtonGridLabel: View {
+    @Environment(\.theme) private var theme
     private let label: String
     private let imageName: String
     private let rgbColor: String
@@ -155,7 +159,7 @@ struct ButtonGridLabel: View {
                 .font(.system(size: GridCfg.buttonFontSize, weight: .regular))
                 .minimumScaleFactor(0.7)
             Image(systemName: imageName)
-                .foregroundStyle(Color.white)
+                .foregroundStyle(theme.onBrandPrimary)
                 .frame(width: 36, height: 36)
                 .background(Color(rgbaCsv: rgbColor),
                             in: Circle()
@@ -166,6 +170,8 @@ struct ButtonGridLabel: View {
 }
 
 struct ColoredGridButtonStyle: ButtonStyle {
+    
+    @Environment(\.theme) private var theme
     var normalColor: Color
     var selectedColor: Color
     var isSelected: Bool
@@ -175,7 +181,6 @@ struct ColoredGridButtonStyle: ButtonStyle {
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 100)
             .aspectRatio(1, contentMode: .fit)
-        // .background(.blue.opacity(0.1))
             .clipShape(RoundedRectangle(cornerRadius: 12))
 
             .background(
@@ -183,7 +188,7 @@ struct ColoredGridButtonStyle: ButtonStyle {
                     .fill(isSelected ? selectedColor : normalColor)
                     .opacity(configuration.isPressed ? 0.85 : 1.0) // pressed effect
             )
-            .foregroundStyle(isSelected ? .white : .primary)
+            .foregroundStyle(isSelected ? theme.onBrandPrimary : theme.textPrimary)
             .animation(.easeInOut(duration: 0.12), value: configuration.isPressed)
             .animation(.easeInOut(duration: 0.12), value: isSelected)
     }

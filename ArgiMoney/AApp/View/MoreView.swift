@@ -12,6 +12,7 @@ struct MoreView: View {
     let af: AppFactory
     let vf: AppViewFactory
     let dataStore: DataStore
+    @Environment(\.theme) private var theme
 
     init(appFactory: AppFactory,
          viewFactory: AppViewFactory,
@@ -63,6 +64,10 @@ struct MoreView: View {
                     NavigationLink { PremiumStoreView() } label: { Label("Premium & Purchases", systemImage: "crown.fill") }
                 }
             }
+            .listRowSpacing(AppLayout.listRowSpacing)
+            .listRowBackground(theme.listRowBackground)
+            .scrollContentBackground(.hidden)
+            .background(theme.screenBackground.ignoresSafeArea())
             .navigationTitle("More")
         }
     }
@@ -83,9 +88,9 @@ struct MoreView: View {
         PremiumFeaturePreview(feature: feature, title: title, summary: summary) {
             Image(systemName: symbol)
                 .font(.system(size: 64, weight: .light))
-                .foregroundStyle(.blue)
+                .foregroundStyle(theme.brandPrimary)
                 .frame(maxWidth: .infinity, minHeight: 140)
-                .background(.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
+                .background(theme.subtleBrandBackground, in: RoundedRectangle(cornerRadius: 24))
         }
     }
 }

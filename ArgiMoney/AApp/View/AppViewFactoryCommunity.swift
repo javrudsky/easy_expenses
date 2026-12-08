@@ -9,26 +9,35 @@ import Foundation
 import SwiftUI
 
 struct AccountsViewWrapper: View {
+    @Environment(\.theme) private var theme
     var body: some View {
         VStack {
             Text("Community view")
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.screenBackground.ignoresSafeArea())
     }
 }
 
 struct IncomeCategoriesViewWrapper: View {
+    @Environment(\.theme) private var theme
     var body: some View {
         VStack {
             Text("Community view")
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.screenBackground.ignoresSafeArea())
     }
 }
 
 struct ExpenseCategoriesViewWrapper: View {
+    @Environment(\.theme) private var theme
     var body: some View {
         VStack {
             Text("Community view")
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.screenBackground.ignoresSafeArea())
     }
 }
 

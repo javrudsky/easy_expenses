@@ -45,7 +45,10 @@
         }
       }
     },
-    "0.00" : {
+    "0,00" : {
+
+    },
+    "Account" : {
 
     },
     "Account Activity" : {
@@ -588,6 +591,9 @@
           }
         }
       }
+    },
+    "Category" : {
+
     },
     "Category is required." : {
       "localizations" : {
@@ -1995,6 +2001,9 @@
           }
         }
       }
+    },
+    "No accounts" : {
+
     },
     "No budgets configured." : {
       "extractionState" : "stale",
