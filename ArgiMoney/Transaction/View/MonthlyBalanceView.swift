@@ -62,8 +62,7 @@ struct MonthlyBalanceView: View {
         }
         .frame(height: showingDetail ? 120 : 40)
         .padding(.bottom, showingDetail ? 10 : 0)
-        // Animate the frame change
-        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: showingDetail)
+
         .background(
             RoundedRectangle(cornerRadius: 18)
                 .fill(!showingDetail ? theme.screenBackground : theme.summaryCardBackground)
@@ -107,7 +106,9 @@ struct MonthlyBalanceView: View {
         .padding(.leading, 15)
         .contentShape(Rectangle())
         .onTapGesture {
-            showingDetail.toggle()
+            withAnimation(.smooth(duration: 0.35)) {
+                showingDetail.toggle()
+            }
         }
     }
     
