@@ -71,8 +71,11 @@ struct CategoryGridView: View {
                                                 rgbColor: theme.brandPrimary.toRGBAcsv())
                                 .popover(isPresented: $showCatList) {
                                     
-                                    ListOfValuesView(values: moreItems.map { LovValue(id: $0.id, name: $0.name)},
-                                                     name: \LovValue.name) { selCat in
+                                    ListOfValuesView(values: moreItems.map { LovValue(id: $0.id,
+                                                                                      name: $0.name,
+                                                                                      imageName: $0.imageName,
+                                                                                      color: $0.rgbColor)}
+                                    ) { selCat in
                                         value = moreItems.first { $0.id == selCat.id } ?? item
                                         (ordItems, moreItems) = Self.arrangeItems(value: value, items: allItems)
                                         withAnimation(.easeInOut) {

@@ -1,28 +1,27 @@
 import SwiftUI
 
 /// A reusable list-of-values picker with built-in search.
-public struct ListOfValuesView<Value: Identifiable & Hashable>: View {
+struct ListOfValuesView: View {
     @Environment(\.theme) private var theme
-    private let values: [Value]
-    private let nameKeyPath: KeyPath<Value, String>
-    private let onSelect: (Value) -> Void
-
+    private let values: [LovValue]
+    private let onSelect: (LovValue) -> Void
+    
     @State private var query: String = ""
-
-    public init(values: [Value], name: KeyPath<Value, String>, onSelect: @escaping (Value) -> Void) {
+    
+    init(values: [LovValue],
+         onSelect: @escaping (LovValue) -> Void) {
+        
         self.values = values
-        self.nameKeyPath = name
         self.onSelect = onSelect
     }
-
-    private var filtered: [Value] {
+    
+    private var filtered: [LovValue] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return values }
-        return values.filter { $0[keyPath: nameKeyPath].localizedCaseInsensitiveContains(trimmed) }
+        return values.filter { $0.name.localizedCaseInsensitiveContains(trimmed) }
     }
-
-    public var body: some View {
-            
+    
+    var body: some View {
         VStack(spacing: 0) {
             Spacer()
             HStack {
@@ -46,28 +45,35 @@ public struct ListOfValuesView<Value: Identifiable & Hashable>: View {
                 .safeAreaPadding(.horizontal)
                 .padding(.vertical)
                 .background(.thinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18.0)
+                        .stroke(theme.separator, lineWidth: 1)
+                }
             }
             .padding(.horizontal)
-            
-            Divider()
+            .padding(.bottom, 10)
             
             // List of values
             List(filtered, id: \.self) { value in
                 Button {
                     onSelect(value)
                 } label: {
-                    HStack {
-                        Text(value[keyPath: nameKeyPath])
-                        Spacer()
+                    HStack(alignment: .center, spacing: 10) {
+                        Image(systemName: value.imageName ?? "")
+                            .foregroundStyle(.white)
+                            .frame(width: 40, height: 40)
+                            .background(value.color != nil ? Color(rgbaCsv: value.color ?? "") : theme.brandPrimary,
+                                        in: Circle())
+                        Text(value.name)
+                            .foregroundStyle(.primary)
+                            .font(.body)
                     }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .listStyle(.insetGrouped)
-            .listRowSpacing(AppLayout.listRowSpacing)
-            .listRowBackground(theme.listRowBackground)
+                        .listRowBackground(Color.blue)
             .scrollContentBackground(.hidden)
-            .background(theme.screenBackground)
         }
         .background(theme.screenBackground.ignoresSafeArea())
         .padding(AppLayout.screenPadding)
@@ -75,18 +81,15 @@ public struct ListOfValuesView<Value: Identifiable & Hashable>: View {
 }
 
 #Preview("ListOfValuesView: LovType") {
-    struct LovType: Identifiable, Hashable {
-        let id = UUID()
-        let name: String
-    }
-    let sample: [LovType] = [
-        LovType(name: "Food"),
-        LovType(name: "Transport"),
-        LovType(name: "Utilities"),
-        LovType(name: "Entertainment")
+    
+    let sample: [LovValue] = [
+        LovValue(name: "Food"),
+        LovValue(name: "Transport"),
+        LovValue(name: "Utilities"),
+        LovValue(name: "Entertainment")
     ]
-    return NavigationStack {
-        ListOfValuesView(values: sample, name: \.name) { selected in
+    NavigationStack {
+        ListOfValuesView(values: sample) { selected in
             print("Selected: \(selected.name)")
         }
     }

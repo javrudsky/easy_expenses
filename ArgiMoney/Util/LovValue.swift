@@ -1,11 +1,18 @@
 import Foundation
 
-public struct LovValue: Identifiable, Hashable, Codable, Sendable {
-    public let id: UUID
-    public var name: String
+struct LovValue: Identifiable, Hashable, Codable, Sendable {
+    let id: UUID
+    var name: String
+    var imageName: String?
+    var color: String?
 
-    public init(id: UUID = UUID(), name: String) {
+    init(id: UUID = UUID(),
+         name: String,
+         imageName: String? = nil,
+         color: String? = nil) {
         self.id = id
         self.name = name
+        self.imageName = imageName
+        self.color = color
     }
 }
