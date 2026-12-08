@@ -18,20 +18,20 @@ struct CategoryGridView: View {
     
     @Environment(\.theme) private var theme
     @State var allItems: [Category]
-    @State var items: [Category]
+    @State var ordItems: [Category]
     @State var moreItems: [Category]
-
+    
     private var buttons: [String: ButtonGrid] = [:]
     static private let itemCount: Int = 8
     @State var showCatList: Bool = false
     
     @Binding var value: Category
-
+    
     private static func arrangeItems(value: Category, items: [Category]) -> ([Category], [Category]) {
         // Returns a tuple of (categories in buttons, categories in more list)
         if items.count < itemCount { return (items, [])}
         var ordItems: [Category] = [value]
-        ordItems.append(contentsOf: items.filter { $0 != value })
+        ordItems.append(contentsOf: items.filter { $0.id != value.id })
         return (Array(ordItems[..<itemCount]), Array(ordItems.suffix(from: itemCount)))
     }
     
@@ -39,59 +39,56 @@ struct CategoryGridView: View {
          value: Binding<Category>) {
         self._value = value
         self.allItems = items
-        
-        // let tp = Self.arrangeItems(value: value.wrappedValue, items: items)
-        (self.items, self.moreItems) = Self.arrangeItems(value: value.wrappedValue, items: items)
+        (self.ordItems, self.moreItems) = Self.arrangeItems(value: value.wrappedValue, items: items)
     }
     
     var body: some View {
-            let rows = items
-            Grid(horizontalSpacing: AppLayout.gridSpacing, verticalSpacing: AppLayout.gridSpacing) {
-                ForEach(rows.chunked(into: 3), id: \.self) { row in
-                    GridRow {
-                        ForEach(row, id: \.self) { item in
-                            ButtonGrid(
-                                value: item,
-                                isSelected: Binding(
-                                    get: { item.id == value.id },
-                                    set: { newValue in
-                                        if newValue {
-                                            value = item
+        
+        Grid(horizontalSpacing: AppLayout.gridSpacing, verticalSpacing: AppLayout.gridSpacing) {
+            ForEach(ordItems.chunked(into: 3), id: \.self) { row in
+                GridRow {
+                    ForEach(row, id: \.self) { item in
+                        ButtonGrid(
+                            value: item,
+                            isSelected: Binding(
+                                get: { item.id == value.id },
+                                set: { newValue in
+                                    if newValue {
+                                        value = item
+                                    }
+                                }
+                            )
+                        )
+                        
+                        if moreItems.count > 0 && item == ordItems.last {
+                            
+                            Button {
+                                showCatList = true
+                            } label: {
+                                
+                                ButtonGridLabel(label: String(localized: "More"),
+                                                imageName: "ellipsis.circle",
+                                                rgbColor: theme.brandPrimary.toRGBAcsv())
+                                .popover(isPresented: $showCatList) {
+                                    
+                                    ListOfValuesView(values: moreItems.map { LovValue(id: $0.id, name: $0.name)},
+                                                     name: \LovValue.name) { selCat in
+                                        value = moreItems.first { $0.id == selCat.id } ?? item
+                                        (ordItems, moreItems) = Self.arrangeItems(value: value, items: allItems)
+                                        withAnimation(.easeInOut) {
+                                            showCatList = false
                                         }
                                     }
-                                )
-                            )
-                            
-                            if moreItems.count > 0 && item == items.last {
-                                
-                                 Button {
-                                     showCatList = true
-                                 } label: {
-                                    
-                                    ButtonGridLabel(label: String(localized: "More"),
-                                                    imageName: "ellipsis.circle",
-                                                    rgbColor: theme.brandPrimary.toRGBAcsv())
-                                    .popover(isPresented: $showCatList) {
-                                        
-                                        ListOfValuesView(values: moreItems.map { LovValue(id: $0.id, name: $0.name)},
-                                                         name: \LovValue.name) { selCat in
-                                            value = moreItems.first { $0.id == selCat.id } ?? item
-                                            (items, moreItems) = Self.arrangeItems(value: value, items: allItems)
-                                            withAnimation(.easeInOut) {
-                                                showCatList = false
-                                            }
-                                        }
-                                                         .containerRelativeFrame([.horizontal, .vertical])
-                                     .presentationCompactAdaptation(.popover)
-                                     .padding()
-                                 }
-                                 .accessibilityIdentifier("categories.moreButton")
+                                                     .containerRelativeFrame([.horizontal, .vertical])
+                                                     .presentationCompactAdaptation(.popover)
+                                                     .padding()
                                 }
-                                
+                                .accessibilityIdentifier("categories.moreButton")
                             }
+                            
                         }
                     }
-
+                }
             }
             .buttonStyle(ColoredGridButtonStyle(
                 normalColor: theme.listRowBackground,
@@ -99,6 +96,9 @@ struct CategoryGridView: View {
                 isSelected: false
             ))
             .accessibilityIdentifier("categories.picker")
+        }
+        .onAppear {
+            (self.ordItems, self.moreItems) = Self.arrangeItems(value: value, items: allItems)
         }
     }
     
@@ -131,7 +131,8 @@ struct ButtonGrid: View {
             ButtonGridLabel(label: value.name, imageName: value.imageName, rgbColor: value.rgbColor)
         }
         .buttonStyle(ColoredGridButtonStyle(
-            normalColor: theme.listRowBackground,
+            //            normalColor: theme.neutralIcon.opacity(0.35),
+            normalColor: theme.separator.opacity(0.2),
             selectedColor: theme.brandPrimary,
             isSelected: self.isSelected
         ))
@@ -158,15 +159,21 @@ struct ButtonGridLabel: View {
                 .multilineTextAlignment(.center)
                 .font(.system(size: GridCfg.buttonFontSize, weight: .regular))
                 .minimumScaleFactor(0.7)
-            Image(systemName: imageName)
-                .foregroundStyle(theme.onBrandPrimary)
-                .frame(width: 36, height: 36)
-                .background(Color(rgbaCsv: rgbColor),
-                            in: Circle()
-                )
+            HStack {
+                Image(systemName: imageName)
+                    .foregroundStyle(theme.onBrandPrimary)
+                    .frame(width: 36, height: 36)
+                    .background(Color(rgbaCsv: rgbColor),
+                                in: Circle()
+                    )
+            }
+            .frame(width: 38, height: 38)
+            .background(theme.onBrandPrimary,
+                        in: Circle())
         }
+        .padding(5)
     }
-
+    
 }
 
 struct ColoredGridButtonStyle: ButtonStyle {
@@ -182,14 +189,21 @@ struct ColoredGridButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 100)
             .aspectRatio(1, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 12))
-
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isSelected ? selectedColor : normalColor)
-                    .opacity(configuration.isPressed ? 0.85 : 1.0) // pressed effect
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(isSelected ? selectedColor.opacity(0.2) : normalColor)
+                    .opacity(configuration.isPressed ? 0.8 : 1.0) // pressed effect
             )
-            .foregroundStyle(isSelected ? theme.onBrandPrimary : theme.textPrimary)
+            .overlay {
+                RoundedRectangle(cornerRadius: 18)
+                //                    .strokeBorder(isSelected ? selectedColor.opacity(0.8) : normalColor)
+                
+                //                                .stroke(theme.separator.opacity(0.2), lineWidth: 1)
+                    .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+            }
+            .foregroundStyle(isSelected ? theme.textPrimary : theme.textSecondary)
             .animation(.easeInOut(duration: 0.12), value: configuration.isPressed)
             .animation(.easeInOut(duration: 0.12), value: isSelected)
     }
 }
+

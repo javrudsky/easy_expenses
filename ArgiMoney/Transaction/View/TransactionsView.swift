@@ -371,7 +371,6 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
     
     private func transactionRow(_ tx: Transaction) -> some View {
         NavigationLink {
-            
             let config = TransactionFormConfig(
                 transaction: tx,
                 crudOperation: .update,
