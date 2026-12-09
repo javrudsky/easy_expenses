@@ -528,6 +528,59 @@ final class ApplicationUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Add Category"].exists)
     }
 
+    @MainActor
+    func test_CAT_011_search_filters_categories_by_name() {
+        let app = TestAppLauncher.launch(fixture: .empty,
+                                         ownedProducts: ["com.argimoney.module.categories"])
+        defer { app.terminate() }
+        app.tabBars.buttons["More"].tap()
+        app.buttons["Expense Categories"].tap()
+        let food = app.descendants(matching: .any)["categories.row.00000000-0000-0000-0000-000000000101"]
+        let transport = app.descendants(matching: .any)["categories.row.00000000-0000-0000-0000-000000000102"]
+        XCTAssertTrue(UIWait.exists(food))
+        XCTAssertTrue(UIWait.exists(transport))
+
+        let search = app.textFields["categories.list.searchField"]
+        XCTAssertTrue(UIWait.exists(search))
+        search.tap()
+        search.typeText("tra")
+
+        XCTAssertTrue(UIWait.exists(transport))
+        XCTAssertTrue(food.waitForNonExistence(timeout: UIWait.timeout))
+
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
+        XCTAssertTrue(UIWait.exists(food))
+        XCTAssertTrue(UIWait.exists(transport))
+    }
+
+    @MainActor
+    func test_CAT_012_delete_while_filtered_removes_the_swiped_category() {
+        let app = TestAppLauncher.launch(fixture: .empty,
+                                         ownedProducts: ["com.argimoney.module.categories"])
+        defer { app.terminate() }
+        app.tabBars.buttons["More"].tap()
+        app.buttons["Expense Categories"].tap()
+        let food = app.descendants(matching: .any)["categories.row.00000000-0000-0000-0000-000000000101"]
+        let transport = app.descendants(matching: .any)["categories.row.00000000-0000-0000-0000-000000000102"]
+        XCTAssertTrue(UIWait.exists(food))
+
+        // Transport is second in the full list but first in the filtered one.
+        let search = app.textFields["categories.list.searchField"]
+        search.tap()
+        search.typeText("Transport")
+        XCTAssertTrue(UIWait.exists(transport))
+        transport.swipeLeft()
+        let delete = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(UIWait.exists(delete))
+        delete.tap()
+        XCTAssertTrue(transport.waitForNonExistence(timeout: UIWait.timeout))
+
+        search.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 9))
+        XCTAssertTrue(UIWait.exists(food))
+        XCTAssertFalse(transport.exists)
+    }
+
     // MARK: - Accounts
 
     @MainActor
@@ -583,6 +636,63 @@ final class ApplicationUITests: XCTestCase {
 
         XCTAssertTrue(UIWait.exists(app.alerts["Unable to complete"]))
         XCTAssertTrue(UIWait.exists(app.staticTexts["Bank"]))
+    }
+
+    @MainActor
+    func test_ACC_006_search_filters_accounts_by_name() {
+        let app = TestAppLauncher.launch(fixture: .empty,
+                                         ownedProducts: ["com.argimoney.module.accounts"])
+        defer { app.terminate() }
+        app.tabBars.buttons["More"].tap()
+        app.buttons["Accounts"].tap()
+        let cash = app.descendants(matching: .any)["accounts.row.00000000-0000-0000-0000-000000000201"]
+        let bank = app.descendants(matching: .any)["accounts.row.00000000-0000-0000-0000-000000000202"]
+        let wallet = app.descendants(matching: .any)["accounts.row.00000000-0000-0000-0000-000000000203"]
+        XCTAssertTrue(UIWait.exists(cash))
+
+        let search = app.textFields["accounts.list.searchField"]
+        XCTAssertTrue(UIWait.exists(search))
+        search.tap()
+        search.typeText("wal")
+
+        XCTAssertTrue(UIWait.exists(wallet))
+        XCTAssertTrue(cash.waitForNonExistence(timeout: UIWait.timeout))
+        XCTAssertFalse(bank.exists)
+
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
+        XCTAssertTrue(UIWait.exists(cash))
+        XCTAssertTrue(UIWait.exists(bank))
+        XCTAssertTrue(UIWait.exists(wallet))
+    }
+
+    @MainActor
+    func test_ACC_007_delete_while_filtered_removes_the_swiped_account() {
+        let app = TestAppLauncher.launch(fixture: .empty,
+                                         ownedProducts: ["com.argimoney.module.accounts"])
+        defer { app.terminate() }
+        app.tabBars.buttons["More"].tap()
+        app.buttons["Accounts"].tap()
+        let cash = app.descendants(matching: .any)["accounts.row.00000000-0000-0000-0000-000000000201"]
+        let bank = app.descendants(matching: .any)["accounts.row.00000000-0000-0000-0000-000000000202"]
+        let wallet = app.descendants(matching: .any)["accounts.row.00000000-0000-0000-0000-000000000203"]
+        XCTAssertTrue(UIWait.exists(cash))
+
+        // Wallet is last in the full list but first in the filtered one.
+        let search = app.textFields["accounts.list.searchField"]
+        search.tap()
+        search.typeText("Wallet")
+        XCTAssertTrue(UIWait.exists(wallet))
+        wallet.swipeLeft()
+        let delete = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(UIWait.exists(delete))
+        delete.tap()
+        XCTAssertTrue(wallet.waitForNonExistence(timeout: UIWait.timeout))
+
+        search.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6))
+        XCTAssertTrue(UIWait.exists(cash))
+        XCTAssertTrue(UIWait.exists(bank))
+        XCTAssertFalse(wallet.exists)
     }
 
     // MARK: - Errors / Accessibility

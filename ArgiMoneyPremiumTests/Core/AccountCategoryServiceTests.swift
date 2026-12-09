@@ -59,6 +59,72 @@ struct AccountCategoryServiceTests {
 
     @MainActor
     @Test
+    func categoriesViewModelDeletesOnlyTheGivenIds() async throws {
+        let repository = FakeCategoryRepository()
+        let food = Category(name: "Food", transactionType: .expense, imageName: "fork.knife", rgbColor: "1.0, 0.0, 0.0, 1.0")
+        let drink = Category(name: "Drink", transactionType: .expense, imageName: "cup.and.saucer.fill", rgbColor: "1.0, 1.0, 0.0, 1.0")
+        let transport = Category(name: "Transport", transactionType: .expense, imageName: "car.fill", rgbColor: "0.0, 0.0, 1.0, 1.0")
+        await repository.insert([food, drink, transport])
+        let viewModel = DefaultCategoriesViewModel(transactionType: .expense, repo: repository)
+        await viewModel.load()
+
+        try await viewModel.delete(ids: [food.id, transport.id])
+
+        #expect(viewModel.categories == [drink])
+    }
+
+    @MainActor
+    @Test
+    func categoriesViewModelIgnoresUnknownIdsOnDelete() async throws {
+        let repository = FakeCategoryRepository()
+        let food = Category(name: "Food", transactionType: .expense, imageName: "fork.knife", rgbColor: "1.0, 0.0, 0.0, 1.0")
+        let drink = Category(name: "Drink", transactionType: .expense, imageName: "cup.and.saucer.fill", rgbColor: "1.0, 1.0, 0.0, 1.0")
+        await repository.insert([food, drink])
+        let viewModel = DefaultCategoriesViewModel(transactionType: .expense, repo: repository)
+        await viewModel.load()
+
+        try await viewModel.delete(ids: [UUID()])
+
+        #expect(Set(viewModel.categories.map(\.id)) == [food.id, drink.id])
+    }
+
+    @MainActor
+    @Test
+    func accountsViewModelDeletesOnlyTheGivenIds() async throws {
+        let repository = FakeAccountRepository()
+        let cash = Account(name: "Cash", imageName: "creditcard.fill", rgbColor: "0.29, 0.52, 1.0, 1.0")
+        let bank = Account(name: "Bank", imageName: "building.columns.fill", rgbColor: "0.10, 0.64, 0.33, 1.0")
+        let wallet = Account(name: "Wallet", imageName: "wallet.bifold.fill", rgbColor: "0.60, 0.38, 0.88, 1.0")
+        for account in [cash, bank, wallet] {
+            try await repository.insertOrUpdate(account)
+        }
+        let viewModel = DefaultAccountsViewModel(repo: repository)
+        await viewModel.load()
+
+        try await viewModel.delete(ids: [cash.id, wallet.id])
+
+        #expect(viewModel.accounts == [bank])
+    }
+
+    @MainActor
+    @Test
+    func accountsViewModelIgnoresUnknownIdsOnDelete() async throws {
+        let repository = FakeAccountRepository()
+        let cash = Account(name: "Cash", imageName: "creditcard.fill", rgbColor: "0.29, 0.52, 1.0, 1.0")
+        let bank = Account(name: "Bank", imageName: "building.columns.fill", rgbColor: "0.10, 0.64, 0.33, 1.0")
+        for account in [cash, bank] {
+            try await repository.insertOrUpdate(account)
+        }
+        let viewModel = DefaultAccountsViewModel(repo: repository)
+        await viewModel.load()
+
+        try await viewModel.delete(ids: [UUID()])
+
+        #expect(Set(viewModel.accounts.map(\.id)) == [cash.id, bank.id])
+    }
+
+    @MainActor
+    @Test
     func transactionFormServiceReturnsRepositoryData() async throws {
         let categoryRepo = FakeCategoryRepository()
         let accountRepo = FakeAccountRepository()
