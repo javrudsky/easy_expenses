@@ -26,11 +26,7 @@ struct AccountCategoryServiceTests {
         try await viewModel.save(renamed)
         #expect(viewModel.accounts.contains(renamed))
 
-        guard let existingIndex = viewModel.accounts.firstIndex(where: { $0.id == existing.id }) else {
-            Issue.record("Expected the existing account to remain in the loaded list")
-            return
-        }
-        try await viewModel.delete(at: IndexSet(integer: existingIndex))
+        try await viewModel.delete(ids: [existing.id])
         #expect(viewModel.accounts.contains(renamed))
         #expect(!viewModel.accounts.contains(existing))
     }
