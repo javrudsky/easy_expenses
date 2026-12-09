@@ -274,23 +274,10 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
     private var searchAndFilter: some View {
         HStack(spacing: 10) {
             
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(theme.textSecondary)
-                
-                TextField("Search transactions...", text: $searchText)
-                    .font(.subheadline)
-                    .autocorrectionDisabled()
-                    .accessibilityIdentifier("transactions.searchField")
-            }
-            .safeAreaPadding(.horizontal)
-                .padding(.vertical)
-                .background(.thinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 18.0)
-                        .stroke(theme.separator, lineWidth: 1)
-                }
-            
+            SearchBarView(placeholder: "Search transactions...",
+                          text: $searchText,
+                          accessibilityIdentifier: "transactions.searchField")
+
             Menu {
                 Picker("Filter", selection: $selectedFilter) {
                     ForEach(TransactionFilter.allCases) { filter in
