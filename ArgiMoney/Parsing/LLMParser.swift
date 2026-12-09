@@ -23,10 +23,12 @@ struct LLMParser: InputParser {
             throw ParserError.onParsing(reason?.message ?? String(localized: "The on-device model is unavailable."))
         }
 
-        let session = support.makeSession(instructions: instructions)
+        let defaultAccountName = Self.defaultAccountName(accounts: accounts, defaults: defaults)
+        let session = support.makeSession(instructions: instructions(defaultAccount: defaultAccountName))
         let categoryNames = categories.isEmpty ? ["Other"] : categories.map(\.name)
         let txSchema = LLMTransactionSchema.transactionSchema(categories: categoryNames,
-                                                              accounts: accounts.map(\.name))
+                                                              accounts: accounts.map(\.name),
+                                                              defaultAccount: defaultAccountName)
         let schema: GenerationSchema
         do {
             schema = try GenerationSchema(root: txSchema, dependencies: [])
@@ -47,7 +49,7 @@ struct LLMParser: InputParser {
                                                      name: tx.category,
                                                      defaultValue: (txType == .expense ? defaults.expenseCategory : defaults.incomeCategory)),
                                transactionType: txType,
-                               account: defaults.account,
+                               account: Self.account(named: tx.account, in: accounts, defaultValue: defaults.account),
                                amount: tx.amount)
         } catch let error as ParserError {
             throw error
@@ -58,15 +60,28 @@ struct LLMParser: InputParser {
         }
     }
 
-    private var instructions: String {
-        """
+    private func instructions(defaultAccount: String?) -> String {
+        let accountRule = defaultAccount.map {
+            "Only choose an account other than \"\($0)\" if the text clearly mentions it. Otherwise, choose \"\($0)\"."
+        } ?? ""
+        return """
         You extract one financial transaction from free-form text.
         Choose exactly one of the provided categories and one of the provided accounts.
+        \(accountRule)
         Use "expense" when money leaves the account and "income" when money is received.
         Return the amount as a numeric value without currency symbols.
         If the text doesn't clearly describe a transaction, make the most reasonable inference from the available values.
         \(support.languageInstruction)
         """
+    }
+
+    /// The default account, or the first one if the default is no longer in the list.
+    static func defaultAccountName(accounts: [Account], defaults: TransactionDefaults) -> String? {
+        accounts.first(where: { $0.id == defaults.account.id })?.name ?? accounts.first?.name
+    }
+
+    static func account(named name: String?, in accounts: [Account], defaultValue: Account) -> Account {
+        accounts.first(where: { $0.name == name }) ?? defaultValue
     }
 
     private func getCategory(categories: [Category], name: String?, defaultValue: Category) -> Category {

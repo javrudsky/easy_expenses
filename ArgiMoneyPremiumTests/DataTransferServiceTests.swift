@@ -316,6 +316,23 @@ import Testing
         #expect(summary.transactions.map(\.id) == [transactionID])
     }
 
+    @Test(arguments: [(category: "   ", account: "Cash"), (category: "Food", account: "   ")])
+    func testImportFrom_withBlankNames_rejectsTheRow(names: (category: String, account: String)) async throws {
+        let header = "transaction_id,date,transaction_type,amount,detail,category_id,category_name,account_id,account_name"
+        let row = csvRow([
+            "EEEEEEEE-EEEE-EEEE-EEEE-EEEEEEEEEEEE", "2026-10-21T00:00:00.000Z", "expense", "10", "Detail",
+            "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF", names.category,
+            "11111111-1111-1111-1111-111111111111", names.account
+        ])
+
+        let summary = try await sut.importFrom(csv: header + "\n" + row, logBuilder: DefaultImportLogBuilder())
+
+        #expect(summary.transactions.isEmpty)
+        #expect(summary.categories.isEmpty)
+        #expect(summary.accounts.isEmpty)
+        #expect(summary.logSummary.errorCount == 1)
+    }
+
     @Test
     func testImportFrom_withInvalidHeader_throwsMissingColumn() async {
         // Arrange

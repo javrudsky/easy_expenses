@@ -44,6 +44,7 @@ struct TransactionFormView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
+    @Environment(FeatureAccessManager.self) private var access
 
     @State private var date: Date = AppClock.now
     @State private var inCategory: Category = AppDefaults.incomeCategory
@@ -77,7 +78,7 @@ struct TransactionFormView: View {
                 .padding(.vertical, 20)
             }
             .background(theme.screenBackground.ignoresSafeArea())
-            .navigationTitle(cfg.transaction == nil
+            .navigationTitle(cfg.crudOperation == .create
                              ? String(localized: "New Transaction")
                              : String(localized: "Edit Transaction"))
             .navigationBarTitleDisplayMode(.large)
@@ -97,10 +98,6 @@ struct TransactionFormView: View {
                     }
                     .disabled(!isValid)
                     .accessibilityIdentifier("save-transaction")
-                }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { focusedField = nil }
                 }
             }
             .onAppear(perform: populateFromTransactionIfNeeded)
@@ -135,7 +132,7 @@ struct TransactionFormView: View {
                 fieldIcon("dollarsign.circle")
                 Text("Amount")
                 Spacer(minLength: 8)
-                TextField("0,00", text: $amountText)
+                TextField(String.currency(0), text: amountBinding)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .focused($focusedField, equals: .amount)
@@ -156,44 +153,49 @@ struct TransactionFormView: View {
             }
             .padding(.vertical, 12)
 
-            cardDivider
-
-            HStack(spacing: 12) {
-                fieldIcon("wallet.pass")
-                Text("Account")
-                Spacer(minLength: 8)
-                if cfg.accounts.isEmpty {
-                    Text("No accounts")
-                        .foregroundStyle(theme.textSecondary)
-                } else {
-                    Menu {
-                        ForEach(cfg.accounts, id: \.id) { option in
-                            Button {
-                                account = option
-                            } label: {
-                                if option.id == account.id {
-                                    Label(option.name, systemImage: "checkmark")
-                                } else {
-                                    Text(option.name)
-                                }
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(account.name)
-                                .lineLimit(1)
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                        }
-                        .foregroundStyle(theme.textPrimary)
-                    }
-                    .accessibilityIdentifier("transaction-account")
-                }
+            if showsAccountField {
+                cardDivider
+                accountRow
             }
-            .padding(.vertical, 12)
         }
         .padding(.horizontal, 16)
         .cardSurface(background: theme.cardBackground)
+    }
+
+    private var accountRow: some View {
+        HStack(spacing: 12) {
+            fieldIcon("wallet.pass")
+            Text("Account")
+            Spacer(minLength: 8)
+            if cfg.accounts.isEmpty {
+                Text("No accounts")
+                    .foregroundStyle(theme.textSecondary)
+            } else {
+                Menu {
+                    ForEach(cfg.accounts, id: \.id) { option in
+                        Button {
+                            account = option
+                        } label: {
+                            if option.id == account.id {
+                                Label(option.name, systemImage: "checkmark")
+                            } else {
+                                Text(option.name)
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(account.name)
+                            .lineLimit(1)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .foregroundStyle(theme.textPrimary)
+                }
+                .accessibilityIdentifier("transaction-account")
+            }
+        }
+        .padding(.vertical, 12)
     }
 
     private var categoryCard: some View {
@@ -257,6 +259,24 @@ struct TransactionFormView: View {
         type == .income ? inCategory : exCategory
     }
 
+    private var showsAccountField: Bool {
+        access.isUnlocked(.accountCustomization)
+    }
+
+    /// Shows the plain number while editing, so the caret stays where the user puts it,
+    /// and the currency format otherwise.
+    private var amountBinding: Binding<String> {
+        Binding(
+            get: {
+                guard focusedField != .amount, let amount = parsedAmount else { return amountText }
+                return String.currency(amount)
+            },
+            set: { newValue in
+                if focusedField == .amount { amountText = newValue }
+            }
+        )
+    }
+
     private var parsedAmount: Decimal? {
         let decimalSeparator = Locale.current.decimalSeparator ?? "."
         let normalized = amountText.replacingOccurrences(of: decimalSeparator, with: ".")
@@ -265,7 +285,7 @@ struct TransactionFormView: View {
 
     private var isValid: Bool {
         guard let amount = parsedAmount, amount > 0 else { return false }
-        return cfg.accounts.contains(where: { $0.id == account.id })
+        return !showsAccountField || cfg.accounts.contains(where: { $0.id == account.id })
     }
 
     private func save() {
@@ -293,14 +313,16 @@ struct TransactionFormView: View {
             date = Date(timeIntervalSince1970: tx.date)
             detail = tx.detail ?? ""
             type = tx.transactionType
-            account = tx.account
+            account = cfg.accounts.contains(where: { $0.id == tx.account.id })
+                ? tx.account
+                : cfg.accounts.first ?? tx.account
             let separator = Locale.current.decimalSeparator ?? "."
             amountText = NSDecimalNumber(decimal: tx.amount)
                 .stringValue.replacingOccurrences(of: ".", with: separator)
             inCategory = populateCategory(cfg.categories, transactionType: .income, current: tx.category)
             exCategory = populateCategory(cfg.categories, transactionType: .expense, current: tx.category)
         } else {
-            account = cfg.accounts.first ?? account
+            account = cfg.accounts.first ?? AppDefaults.account
             inCategory = populateCategory(cfg.categories, transactionType: .income,
                                           current: AppDefaults.incomeCategory)
             exCategory = populateCategory(cfg.categories, transactionType: .expense,
@@ -345,4 +367,5 @@ private extension View {
         ),
         onComplete: { _ in }
     )
+    .environment(FeatureAccessManager(service: MockPurchaseService()))
 }

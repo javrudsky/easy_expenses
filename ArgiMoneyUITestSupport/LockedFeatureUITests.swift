@@ -29,4 +29,22 @@ final class LockedFeatureUITests: XCTestCase {
         XCTAssertTrue(UIWait.exists(app.staticTexts["Expense Categories"]))
         XCTAssertFalse(app.buttons["Add Category"].exists)
     }
+
+    @MainActor
+    func test_ACC_009_transaction_form_hides_account_without_accounts_module() {
+        let app = TestAppLauncher.launch(fixture: .november)
+        defer { app.terminate() }
+        TransactionsPage(app: app).open()
+        XCTAssertTrue(UIWait.exists(app.descendants(matching: .any)["transactions.dataReady"]))
+        app.buttons["add-transaction"].tap()
+
+        let editor = TransactionEditorPage(app: app)
+        XCTAssertTrue(UIWait.exists(editor.amount))
+        XCTAssertFalse(app.buttons["transaction-account"].exists)
+        XCTAssertFalse(app.staticTexts["Account"].exists)
+
+        editor.amount.tap()
+        editor.amount.typeText("100")
+        XCTAssertTrue(editor.saveButton.isEnabled)
+    }
 }

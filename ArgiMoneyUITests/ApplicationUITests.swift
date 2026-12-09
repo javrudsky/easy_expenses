@@ -143,6 +143,7 @@ final class ApplicationUITests: XCTestCase {
         page.row(id: id).tap()
 
         let editor = TransactionEditorPage(app: app)
+        XCTAssertTrue(UIWait.exists(app.staticTexts["Edit Transaction"]))
         editor.replaceAmount(with: "1800")
         editor.saveButton.tap()
 
@@ -385,7 +386,7 @@ final class ApplicationUITests: XCTestCase {
 
         let amount = app.textFields["transaction-amount"]
         XCTAssertTrue(UIWait.exists(amount))
-        XCTAssertTrue((amount.value as? String)?.contains("2500") == true)
+        XCTAssertTrue((amount.value as? String)?.contains("2,500") == true)
         XCTAssertTrue(app.buttons["transactionEditor.expenseType"].isSelected)
     }
 
@@ -398,7 +399,7 @@ final class ApplicationUITests: XCTestCase {
 
         let amount = app.textFields["transaction-amount"]
         XCTAssertTrue(UIWait.exists(amount))
-        XCTAssertTrue((amount.value as? String)?.contains("150000") == true)
+        XCTAssertTrue((amount.value as? String)?.contains("150,000") == true)
         XCTAssertTrue(app.buttons["transactionEditor.incomeType"].isSelected)
     }
 
@@ -422,6 +423,190 @@ final class ApplicationUITests: XCTestCase {
         choice.tap()
         XCTAssertFalse(search.exists)
         XCTAssertTrue(UIWait.exists(app.staticTexts["Extra expense 8"]))
+    }
+
+    // MARK: - Recording
+
+    @MainActor
+    func test_REC_001_recorded_transaction_can_be_saved() {
+        let app = TestAppLauncher.launch(fixture: .november, transcript: "I spent 2500 on Food")
+        defer { app.terminate() }
+        let recordButton = app.descendants(matching: .any)["home.recordButton"]
+        XCTAssertTrue(UIWait.exists(recordButton))
+        recordButton.press(forDuration: 1.2)
+
+        let save = app.buttons["save-transaction"]
+        XCTAssertTrue(UIWait.exists(save))
+        XCTAssertTrue(save.isEnabled)
+        XCTAssertTrue(app.staticTexts["New Transaction"].exists)
+        XCTAssertFalse(app.staticTexts["Edit Transaction"].exists)
+    }
+
+    @MainActor
+    func test_REC_002_drag_to_cancel_does_not_open_editor() {
+        let app = TestAppLauncher.launch(fixture: .november, transcript: "I spent 2500 on Food")
+        defer { app.terminate() }
+        let recordButton = app.descendants(matching: .any)["home.recordButton"]
+        XCTAssertTrue(UIWait.exists(recordButton))
+        let center = recordButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        center.press(forDuration: 1.0, thenDragTo: center.withOffset(CGVector(dx: -160, dy: 0)))
+
+        XCTAssertFalse(app.textFields["transaction-amount"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    func test_REC_003_tapping_without_speaking_shows_hold_hint() {
+        let app = TestAppLauncher.launch(fixture: .november)
+        defer { app.terminate() }
+        let recordButton = app.descendants(matching: .any)["home.recordButton"]
+        XCTAssertTrue(UIWait.exists(recordButton))
+        recordButton.tap()
+
+        XCTAssertTrue(UIWait.exists(app.staticTexts["Hold the button while you speak"]))
+        XCTAssertFalse(app.textFields["transaction-amount"].exists)
+    }
+
+    @MainActor
+    func test_REC_004_analysis_overlay_blocks_the_app_until_the_form_opens() {
+        let app = TestAppLauncher.launch(fixture: .november,
+                                         transcript: "I spent 2500 on Food",
+                                         extraArguments: ["--ui-test-parser-delay=6"])
+        defer { app.terminate() }
+        let recordButton = app.descendants(matching: .any)["home.recordButton"]
+        let overlay = app.descendants(matching: .any)["analysis.overlay"]
+        let transactionsTabLocation = app.coordinate(withNormalizedOffset: CGVector(dx: 0.34, dy: 0.94))
+        let transactionsScreen = app.buttons["add-transaction"]
+        XCTAssertTrue(UIWait.exists(recordButton))
+        XCTAssertFalse(overlay.exists)
+
+        // Without the overlay, this location opens the Transactions tab.
+        transactionsTabLocation.tap()
+        XCTAssertTrue(UIWait.exists(transactionsScreen))
+        app.tabBars.buttons["Record"].tap()
+        XCTAssertTrue(UIWait.exists(recordButton))
+
+        recordButton.press(forDuration: 1.2)
+        XCTAssertTrue(UIWait.exists(overlay))
+
+        transactionsTabLocation.tap()
+        XCTAssertTrue(overlay.exists)
+        XCTAssertFalse(transactionsScreen.exists)
+
+        XCTAssertTrue(UIWait.exists(app.textFields["transaction-amount"], timeout: 15))
+        XCTAssertFalse(overlay.exists)
+        XCTAssertFalse(transactionsScreen.exists)
+    }
+
+    @MainActor
+    func test_REC_005_cancelling_analysis_closes_overlay_without_opening_form() {
+        let app = TestAppLauncher.launch(fixture: .november,
+                                         transcript: "I spent 2500 on Food",
+                                         extraArguments: ["--ui-test-parser-delay=6"])
+        defer { app.terminate() }
+        let recordButton = app.descendants(matching: .any)["home.recordButton"]
+        XCTAssertTrue(UIWait.exists(recordButton))
+        recordButton.press(forDuration: 1.2)
+
+        let cancel = app.buttons["analysis.cancelButton"]
+        XCTAssertTrue(UIWait.exists(cancel))
+        cancel.tap()
+
+        let overlay = app.descendants(matching: .any)["analysis.overlay"]
+        XCTAssertTrue(overlay.waitForNonExistence(timeout: UIWait.timeout))
+        XCTAssertFalse(app.textFields["transaction-amount"].waitForExistence(timeout: 8))
+    }
+
+    // MARK: - Transaction form
+
+    @MainActor
+    func test_KB_001_tapping_outside_closes_keyboard_without_done_button() {
+        let app = TestAppLauncher.launch(fixture: .november)
+        defer { app.terminate() }
+        TransactionsPage(app: app).open()
+        XCTAssertTrue(UIWait.exists(app.descendants(matching: .any)["transactions.dataReady"]))
+        app.buttons["add-transaction"].tap()
+
+        let editor = TransactionEditorPage(app: app)
+        XCTAssertTrue(UIWait.exists(editor.amount))
+        editor.amount.tap()
+        XCTAssertTrue(UIWait.exists(app.keyboards.element))
+        XCTAssertFalse(app.buttons["Done"].exists)
+
+        app.staticTexts["Category"].tap()
+        XCTAssertTrue(app.keyboards.element.waitForNonExistence(timeout: UIWait.timeout))
+    }
+
+    @MainActor
+    func test_AMT_001_amount_shows_currency_format_when_not_editing() {
+        let app = TestAppLauncher.launch(fixture: .november)
+        defer { app.terminate() }
+        TransactionsPage(app: app).open()
+        XCTAssertTrue(UIWait.exists(app.descendants(matching: .any)["transactions.dataReady"]))
+        app.buttons["add-transaction"].tap()
+
+        let editor = TransactionEditorPage(app: app)
+        XCTAssertTrue(UIWait.exists(editor.amount))
+        editor.amount.tap()
+        editor.amount.typeText("1234.5")
+        app.staticTexts["Category"].tap()
+
+        let formatted = NSPredicate(format: "value == %@", "$1,234.50")
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: formatted, object: editor.amount)],
+                                      timeout: UIWait.timeout), .completed)
+    }
+
+    @MainActor
+    func test_AMT_002_caret_can_be_moved_inside_amount() {
+        let app = TestAppLauncher.launch(fixture: .november)
+        defer { app.terminate() }
+        TransactionsPage(app: app).open()
+        XCTAssertTrue(UIWait.exists(app.descendants(matching: .any)["transactions.dataReady"]))
+        app.buttons["add-transaction"].tap()
+
+        let editor = TransactionEditorPage(app: app)
+        XCTAssertTrue(UIWait.exists(editor.amount))
+        editor.amount.tap()
+        editor.amount.typeText("123456")
+        editor.amount.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.5)).tap()
+        editor.amount.typeText("9")
+
+        XCTAssertEqual(editor.amount.value as? String, "9123456")
+    }
+
+    // MARK: - Currency and grouping
+
+    @MainActor
+    func test_CUR_001_amounts_use_the_current_currency() {
+        let app = TestAppLauncher.launch(fixture: .november)
+        defer { app.terminate() }
+        let page = TransactionsPage(app: app)
+        page.open()
+        XCTAssertTrue(UIWait.exists(page.row(id: "00000000-0000-0000-0000-000000001001")))
+
+        let hardcoded = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "ARS"))
+        XCTAssertEqual(hardcoded.count, 0)
+        XCTAssertTrue(page.row(detail: "$40,000.00").exists)
+    }
+
+    @MainActor
+    func test_TX_017_row_shows_date_only_when_grouped_by_month() {
+        let app = TestAppLauncher.launch(fixture: .november)
+        defer { app.terminate() }
+        let page = TransactionsPage(app: app)
+        page.open()
+        XCTAssertTrue(UIWait.exists(page.row(detail: "Supermarket")))
+        XCTAssertFalse(app.staticTexts["Nov 5"].exists)
+
+        SettingsPage(app: app).open()
+        let picker = app.descendants(matching: .any)["settings.transactionGrouping"]
+        XCTAssertTrue(UIWait.exists(picker))
+        picker.tap()
+        let byMonth = app.buttons["By month"]
+        XCTAssertTrue(UIWait.exists(byMonth))
+        byMonth.tap()
+        page.open()
+
+        XCTAssertTrue(UIWait.exists(app.staticTexts["Nov 5"]))
     }
 
     // MARK: - Errors / Accessibility

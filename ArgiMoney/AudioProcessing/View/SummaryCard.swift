@@ -113,7 +113,7 @@ private struct StatColumn: View {
                     .font(.system(size: titleFontSize))
                     .foregroundStyle(theme.textSecondary)
             }
-            Text(value, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
+            Text(value, format: .currency(code: AppCurrency.code))
                 .font(.system(size: valueFontSize, weight: .semibold, design: .rounded))
                 .foregroundStyle(valueColor)
                 .minimumScaleFactor(0.8)

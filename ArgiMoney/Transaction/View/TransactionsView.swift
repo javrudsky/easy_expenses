@@ -391,6 +391,13 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                             .foregroundStyle(theme.textSecondary)
                             .lineLimit(1)
                     }
+                    
+                    if grouping == .month {
+                        Text(Date(timeIntervalSince1970: tx.date),
+                             format: .dateTime.month(.abbreviated).day())
+                            .font(.caption)
+                            .foregroundStyle(theme.textSecondary)
+                    }
                 }
                 
                 Spacer(minLength: 8)
@@ -423,7 +430,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
     // MARK: - Helpers
     
     private func currency(_ amount: Decimal) -> String {
-        amount.formatted(.currency(code: "ARS"))
+        String.currency(amount)
     }
     
     private func deleteTransaction(_ tx: Transaction) {

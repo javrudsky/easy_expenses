@@ -4,11 +4,14 @@ import SwiftUI
 struct AudioRecordingView<VM: AudioRecordingViewModel>: View {
     @StateObject private var viewModel: VM
     @Environment(\.theme) private var theme
+    @Environment(InputAnalysisState.self) private var inputAnalysis
 
     // Purely UI state
     @State private var pulse = false
     @State private var dragOffset: CGSize = .zero
     @State private var willCancel = false
+    @State private var isPressHandled = false
+    @GestureState private var isPressing = false
     @State private var errorMessage = ""
     @State private var showingError = false
 
@@ -16,6 +19,7 @@ struct AudioRecordingView<VM: AudioRecordingViewModel>: View {
     @ScaledMetric(relativeTo: .largeTitle) private var micSize: CGFloat = 150
 
     private let cancelThreshold: CGFloat = 100
+    private let maxDragDistance: CGFloat = 120
 
     init(viewModel: VM) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -43,14 +47,19 @@ struct AudioRecordingView<VM: AudioRecordingViewModel>: View {
 
             Text(recBottonMsg(isRec: viewModel.isRecording))
                 .font(.subheadline)
-                .foregroundStyle(theme.textSecondary)
+                .foregroundStyle(willCancel ? theme.accentNegative : theme.textSecondary)
                 .accessibilityIdentifier("home.recordHint")
 
             Spacer(minLength: 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding()
-        .onAppear { reloadTotals() }
+        .onAppear { reloadData() }
+        .onChange(of: viewModel.isAnalyzing) { _, analyzing in
+            let viewModel = viewModel
+            inputAnalysis.cancel = { viewModel.cancelRecording() }
+            inputAnalysis.isAnalyzing = analyzing
+        }
         .sheet(isPresented: $viewModel.showTransactionForm, onDismiss: reloadTotals) {
             buildTransactionFormView()
         }
@@ -108,35 +117,64 @@ struct AudioRecordingView<VM: AudioRecordingViewModel>: View {
             pulse = recording
         }
         .gesture(recordGesture)
-        .offset(x: viewModel.isRecording ? dragOffset.width * 0.15 : 0)
+        // The system can cancel a press without ending the gesture, for example with a permission prompt.
+        .onChange(of: isPressing) { _, pressing in
+            if !pressing { finishPress() }
+        }
+        .offset(x: viewModel.isRecording ? buttonOffset : 0)
+        .animation(.spring(duration: 0.25), value: dragOffset == .zero)
+    }
+
+    private var buttonOffset: CGFloat {
+        min(max(dragOffset.width, -maxDragDistance), maxDragDistance)
     }
 
     private var recordGesture: some Gesture {
-        DragGesture(minimumDistance: 0)
+        // Global coordinates: the button moves with the finger, so local ones would shift during the drag.
+        DragGesture(minimumDistance: 0, coordinateSpace: .global)
+            .updating($isPressing) { _, pressing, _ in
+                pressing = true
+            }
             .onChanged { value in
-                if !viewModel.isRecording {
+                if !isPressHandled {
+                    isPressHandled = true
                     viewModel.startRecording()
                 }
                 dragOffset = value.translation
                 willCancel = abs(dragOffset.width) > cancelThreshold
             }
             .onEnded { _ in
-                if viewModel.isRecording {
-                    willCancel ? viewModel.cancelRecording() : viewModel.stopRecording()
-                }
-                dragOffset = .zero
-                willCancel = false
+                finishPress()
             }
+    }
+
+    private func finishPress() {
+        guard isPressHandled else { return }
+        isPressHandled = false
+        willCancel ? viewModel.cancelRecording() : viewModel.stopRecording()
+        dragOffset = .zero
+        willCancel = false
     }
 
     // MARK: - Helpers (unchanged)
 
     private func assistentMsg(isRec: Bool) -> String {
-        isRec ? String(localized: "I'm listening") : String(localized: "Tell me about your transaction")
+        if viewModel.showsHoldHint { return String(localized: "Hold the button while you speak") }
+        return isRec ? String(localized: "I'm listening") : String(localized: "Tell me about your transaction")
     }
 
     private func recBottonMsg(isRec: Bool) -> String {
-        isRec ? String(localized: "Drag left / right to cancel") : String(localized: "Hold to record")
+        if willCancel { return String(localized: "Release to cancel") }
+        return isRec ? String(localized: "Drag left / right to cancel") : String(localized: "Hold to record")
+    }
+
+    /// Categories and accounts can change on other tabs, for example after an import.
+    private func reloadData() {
+        Task {
+            await viewModel.reloadCategories()
+            await viewModel.reloadAccounts()
+            await viewModel.reloadTotals()
+        }
     }
 
     private func reloadTotals() {

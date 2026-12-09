@@ -428,7 +428,7 @@ struct DefaultDataTransferService: DataTransferService {
     private func buildAccount(id: String?, name: String?,
                               imageName: String?, rgbColor: String?) -> Account? {
         if let id, let id = UUID(uuidString: id),
-           let name, !name.isEmpty,
+           let name = name?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty,
            let imageName, !imageName.isEmpty,
            let rgbColor, !rgbColor.isEmpty {
             return Account(id: id, name: name, imageName: imageName, rgbColor: rgbColor)
@@ -440,7 +440,7 @@ struct DefaultDataTransferService: DataTransferService {
                                transactionType: TransactionType,
                                imageName: String?, rgbColor: String?) -> Category? {
         if let id, let id = UUID(uuidString: id),
-            let name, !name.isEmpty,
+            let name = name?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty,
             let imageName, !imageName.isEmpty,
            let rgbColor, !rgbColor.isEmpty {
             return Category(id: id, name: name, transactionType: transactionType,

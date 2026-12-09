@@ -77,6 +77,5 @@ struct ReportDateSelection {
 
 extension Decimal {
     var reportDouble: Double { NSDecimalNumber(decimal: self).doubleValue }
-    // TODO: Remove hardcoded USD
-    var reportCurrency: String { self.formatted(.currency(code: Locale.current.currency?.identifier ?? "USD")) }
+    var reportCurrency: String { String.currency(self) }
 }

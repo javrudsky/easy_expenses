@@ -11,12 +11,10 @@ import FoundationModels
 struct LLMTransactionSchema {
     
     static func transactionSchema(categories: [String],
-                           accounts: [String]) -> DynamicGenerationSchema {
+                           accounts: [String],
+                           defaultAccount: String? = nil) -> DynamicGenerationSchema {
         
-        return DynamicGenerationSchema(
-            name: "GeneratedTransaction",
-            description: "Structured information extracted from a financial transaction",
-            properties: [
+        var properties = [
                 DynamicGenerationSchema.Property(
                     name: "category",
                     description: "The category that best describes the transaction. Return the value 'Other' if you can't find a correct value.",
@@ -40,21 +38,32 @@ struct LLMTransactionSchema {
                     )
                 ),
                 
-//                DynamicGenerationSchema.Property(
-//                    name: "account",
-//                    description: "The account or payment method used for the transaction.",
-//                    schema: DynamicGenerationSchema(
-//                        name: "account",
-//                        anyOf: accounts
-//                    )
-//                ),
-                
                 DynamicGenerationSchema.Property(
                     name: "amount",
                     description: "The monetary amount of the transaction as a numeric value, without currency symbols.",
                     schema: DynamicGenerationSchema(type: Decimal.self)
                 )
-            ]
+        ]
+        
+        // A schema can't offer an empty list of choices.
+        if !accounts.isEmpty {
+            let fallback = defaultAccount.map { " If the text doesn't mention an account, use '\($0)'." } ?? ""
+            properties.append(
+                DynamicGenerationSchema.Property(
+                    name: "account",
+                    description: "The account or payment method mentioned in the text.\(fallback)",
+                    schema: DynamicGenerationSchema(
+                        name: "account",
+                        anyOf: accounts
+                    )
+                )
+            )
+        }
+        
+        return DynamicGenerationSchema(
+            name: "GeneratedTransaction",
+            description: "Structured information extracted from a financial transaction",
+            properties: properties
         )
     }
 }

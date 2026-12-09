@@ -7,6 +7,7 @@ struct AppRootView: View {
     private let dataStore: DataStore
     @Environment(\.theme) var theme: Theme
     @State private var uiTestDataReady = true
+    @State private var inputAnalysis = InputAnalysisState()
     
     init(appFactory: AppFactory) {
         //_viewModel = StateObject(wrappedValue: di.makeTransactionsViewModel())
@@ -27,6 +28,9 @@ struct AppRootView: View {
         Group {
             if uiTestDataReady {
                 appTabs
+                    .background(KeyboardDismissInstaller())
+                    .overlay { InputAnalysisOverlayHost() }
+                    .environment(inputAnalysis)
             } else {
                 ProgressView("Preparing test data…")
                     .task {

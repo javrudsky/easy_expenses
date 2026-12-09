@@ -83,3 +83,38 @@ struct ParserAndSchemaTests {
         #expect(generated.account == nil)
     }
 }
+
+@Suite("LLM parser account selection tests")
+struct LLMParserAccountTests {
+    private let cash = Account(name: "Cash", imageName: "creditcard.fill", rgbColor: "0.29, 0.52, 1.0, 1.0")
+    private let bank = Account(name: "Bank", imageName: "building.columns.fill", rgbColor: "0.10, 0.64, 0.33, 1.0")
+
+    private func defaults(account: Account) -> TransactionDefaults {
+        let category = ArgiMoneyPremium.Category(name: "Food", transactionType: .expense,
+                                                 imageName: "fork.knife", rgbColor: "#FF0000")
+        return TransactionDefaults(date: 0, incomeCategory: category, expenseCategory: category, account: account)
+    }
+
+    @Test
+    func usesTheAccountTheModelChose() {
+        #expect(LLMParser.account(named: "Bank", in: [cash, bank], defaultValue: cash) == bank)
+    }
+
+    @Test(arguments: [nil, "Unknown"] as [String?])
+    func fallsBackToTheDefaultAccount(name: String?) {
+        #expect(LLMParser.account(named: name, in: [cash, bank], defaultValue: cash) == cash)
+    }
+
+    @Test
+    func tellsTheModelTheDefaultAccount() {
+        #expect(LLMParser.defaultAccountName(accounts: [bank, cash], defaults: defaults(account: cash)) == "Cash")
+    }
+
+    @Test
+    func usesTheFirstAccountWhenTheDefaultIsNotInTheList() {
+        let removed = Account(name: "Old", imageName: "creditcard.fill", rgbColor: "0.29, 0.52, 1.0, 1.0")
+
+        #expect(LLMParser.defaultAccountName(accounts: [bank, cash], defaults: defaults(account: removed)) == "Bank")
+        #expect(LLMParser.defaultAccountName(accounts: [], defaults: defaults(account: removed)) == nil)
+    }
+}

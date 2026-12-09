@@ -47,6 +47,35 @@ final class PremiumFeatureUITests: XCTestCase {
 
     // MARK: - Categories
 
+    /// Importing changes categories from another tab, as creating one here does.
+    @MainActor
+    func test_CAT_013_recording_uses_categories_added_after_launch() {
+        let app = TestAppLauncher.launch(fixture: .november,
+                                         ownedProducts: ["com.argimoney.module.categories"],
+                                         transcript: "I spent 2500 on Pets")
+        defer { app.terminate() }
+        XCTAssertTrue(UIWait.exists(app.descendants(matching: .any)["home.recordButton"]))
+        app.tabBars.buttons["More"].tap()
+        app.buttons["Expense Categories"].tap()
+        let add = app.buttons["Add Category"]
+        XCTAssertTrue(UIWait.exists(add))
+        add.tap()
+        let name = app.textFields["categoryEditor.nameField"]
+        XCTAssertTrue(UIWait.exists(name))
+        name.tap()
+        name.typeText("Pets")
+        app.buttons["categoryEditor.saveButton"].tap()
+        XCTAssertTrue(UIWait.exists(app.staticTexts["Pets"]))
+
+        app.tabBars.buttons["Record"].tap()
+        let recordButton = app.descendants(matching: .any)["home.recordButton"]
+        XCTAssertTrue(UIWait.exists(recordButton))
+        recordButton.press(forDuration: 1.2)
+
+        XCTAssertTrue(UIWait.exists(app.textFields["transaction-amount"]))
+        XCTAssertTrue(UIWait.exists(app.buttons["Pets"]))
+    }
+
     @MainActor
     func test_CAT_002_create_custom_category_with_categories_entitlement() {
         let categoryProduct = "com.argimoney.module.categories"
@@ -145,6 +174,43 @@ final class PremiumFeatureUITests: XCTestCase {
     }
 
     // MARK: - Accounts
+
+    @MainActor
+    func test_ACC_010_recorded_transaction_lists_accounts_with_accounts_module() {
+        let app = TestAppLauncher.launch(fixture: .november,
+                                         ownedProducts: ["com.argimoney.module.accounts"],
+                                         transcript: "I spent 2500 on Food")
+        defer { app.terminate() }
+        let recordButton = app.descendants(matching: .any)["home.recordButton"]
+        XCTAssertTrue(UIWait.exists(recordButton))
+        recordButton.press(forDuration: 1.2)
+
+        let account = app.buttons["transaction-account"]
+        XCTAssertTrue(UIWait.exists(account))
+        account.tap()
+        XCTAssertTrue(UIWait.exists(app.buttons["Bank"]))
+        XCTAssertTrue(app.buttons["Wallet"].exists)
+    }
+
+    @MainActor
+    func test_VAL_001_blank_account_name_cannot_be_saved() {
+        let app = TestAppLauncher.launch(fixture: .november,
+                                         ownedProducts: ["com.argimoney.module.accounts"])
+        defer { app.terminate() }
+        app.tabBars.buttons["More"].tap()
+        app.buttons["Accounts"].tap()
+        let add = app.buttons["Add Account"]
+        XCTAssertTrue(UIWait.exists(add))
+        add.tap()
+
+        let name = app.textFields["accountEditor.nameField"]
+        let save = app.buttons["accountEditor.saveButton"]
+        XCTAssertTrue(UIWait.exists(name))
+        XCTAssertFalse(save.isEnabled)
+        name.tap()
+        name.typeText("   ")
+        XCTAssertFalse(save.isEnabled)
+    }
 
     @MainActor
     func test_ACC_001_account_module_shows_seeded_accounts() {

@@ -7,13 +7,16 @@ final class DictationSpeechTranscriber: AudioTranscriber {
     private var analyzer: SpeechAnalyzer?
     private var inputContinuation: AsyncStream<AnalyzerInput>.Continuation?
     private var resultsTask: Task<Void, Never>?
+    private var resultContinuation: AsyncStream<AudioTranscriberResult>.Continuation?
     
-    private enum State { case idle, running, stopping }
+    private static let stopTimeLimit: Duration = .seconds(2)
+    
+    private enum State { case idle, starting, running, stopping }
     private var state: State = .idle
     
     func start() async throws -> AsyncStream<AudioTranscriberResult>? {
         guard state == .idle else { throw AudioError.alreadyRunning }   // add this case
-        state = .running
+        state = .starting
         
         do {
             if try await requestPermissions() {
@@ -43,6 +46,7 @@ final class DictationSpeechTranscriber: AudioTranscriber {
             
             self.analyzer = analyzer
             self.inputContinuation = audioContinuation
+            self.resultContinuation = resultCont
             
             // Consume results BEFORE starting the analyzer; finish the outgoing stream however this ends.
             resultsTask = Task {
@@ -66,16 +70,23 @@ final class DictationSpeechTranscriber: AudioTranscriber {
                                                       continuation: audioContinuation))
             audioEngine.prepare()
             try audioEngine.start()
+            state = .running
             return resultStream
         } catch {
-            await stop()
+            await tearDown()
             throw error
         }
         
     }
     
+    /// Callers must wait for start() to return: stopping halfway through it would
+    /// leave the microphone running with nothing able to stop it.
     func stop() async {
         guard state == .running else { return }   // ignores repeated calls and calls mid-stop
+        await tearDown()
+    }
+    
+    private func tearDown() async {
         state = .stopping
         
         // Take ownership of the resources and clear the properties right now,
@@ -83,21 +94,50 @@ final class DictationSpeechTranscriber: AudioTranscriber {
         let analyzer = self.analyzer
         let resultsTask = self.resultsTask
         let continuation = self.inputContinuation
+        let resultContinuation = self.resultContinuation
         self.analyzer = nil
         self.resultsTask = nil
         self.inputContinuation = nil
+        self.resultContinuation = nil
         
         audioEngine.inputNode.removeTap(onBus: 0)
         audioEngine.stop()
         continuation?.finish()
         
-        do {
-            try await analyzer?.finalizeAndFinishThroughEndOfInput()
-        } catch {
-            print("Finalize error: \(error)")
-            await analyzer?.cancelAndFinishNow()
+        let finishing = Task {
+            do {
+                try await analyzer?.finalizeAndFinishThroughEndOfInput()
+            } catch {
+                print("Finalize error: \(error)")
+                await analyzer?.cancelAndFinishNow()
+            }
+            await resultsTask?.value
         }
-        await resultsTask?.value
+        
+        // A session that never finishes must not block every later recording,
+        // so wait for whichever comes first: the session ending or the time limit.
+        let (firstToFinish, signal) = AsyncStream<Bool>.makeStream()
+        Task {
+            await finishing.value
+            signal.yield(true)
+        }
+        let timeLimit = Self.stopTimeLimit
+        Task {
+            try? await Task.sleep(for: timeLimit)
+            signal.yield(false)
+        }
+        var finishedInTime = false
+        for await finished in firstToFinish {
+            finishedInTime = finished
+            break
+        }
+        signal.finish()
+        if !finishedInTime {
+            print("Speech session did not finish in time; abandoning it")
+            resultsTask?.cancel()
+            Task { await analyzer?.cancelAndFinishNow() }
+        }
+        resultContinuation?.finish()
         
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         state = .idle             // only now can a new start() begin

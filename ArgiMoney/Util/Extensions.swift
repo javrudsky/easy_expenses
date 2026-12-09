@@ -95,8 +95,13 @@ extension Array {
 }
 
 
+enum AppCurrency {
+    /// The currency of the device's region. USD only applies if the region has none.
+    static var code: String { Locale.current.currency?.identifier ?? "USD" }
+}
+
 extension String {
-    static func currency(_ amount: Decimal, code: String = "USD") -> String {
+    static func currency(_ amount: Decimal, code: String = AppCurrency.code) -> String {
         amount.formatted(.currency(code: code))
     }
 }

@@ -45,9 +45,6 @@
         }
       }
     },
-    "0,00" : {
-
-    },
     "Account" : {
 
     },
@@ -1535,6 +1532,16 @@
         }
       }
     },
+    "Hold the button while you speak" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén presionado el botón mientras hablas"
+          }
+        }
+      }
+    },
     "Hold to record" : {
       "localizations" : {
         "es" : {
@@ -1551,6 +1558,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vivienda"
+          }
+        }
+      }
+    },
+    "Analyzing your transaction…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizando tu transacción…"
           }
         }
       }
@@ -2080,6 +2097,7 @@
       }
     },
     "No parsed text" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2381,6 +2399,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver a generar análisis"
+          }
+        }
+      }
+    },
+    "Release to cancel" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suelta para cancelar"
           }
         }
       }

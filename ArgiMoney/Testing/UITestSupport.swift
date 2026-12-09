@@ -34,6 +34,7 @@ enum UITestLaunchConfiguration {
     static var fixtureName: String { value(after: "--ui-test-fixture=") ?? "empty" }
     static var userDefaultsSuiteName: String { "com.argimoney.ui-tests" }
     static var transcript: String? { value(after: "--ui-test-transcript=") }
+    static var parserDelaySeconds: Double { value(after: "--ui-test-parser-delay=").flatMap(Double.init) ?? 0 }
 
     static var ownedProducts: Set<PurchaseProduct> {
         guard let value = value(after: "--ui-test-products=") else { return [] }
@@ -175,6 +176,7 @@ struct UITestInputParser: InputParser {
                               categories: [Category],
                               accounts: [Account],
                               defaults: TransactionDefaults) async throws -> Transaction {
+        try await Task.sleep(for: .seconds(UITestLaunchConfiguration.parserDelaySeconds))
         let pattern = #"[-+]?\d+(?:[.,]\d+)?"#
         guard let match = text.range(of: pattern, options: .regularExpression),
               let amount = Decimal(string: text[match].replacingOccurrences(of: ",", with: ".")) else {
