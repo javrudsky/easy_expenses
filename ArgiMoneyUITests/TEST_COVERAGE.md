@@ -1,5 +1,7 @@
 # UI acceptance-test coverage
 
+Features available in both editions are tested on Community: run the `ArgiMoneyCommunity` scheme (`ArgiMoneyUITests` target). Premium-only features are tested on Premium: run the `ArgiMoneyPremium` scheme (`ArgiMoneyPremiumUITests` target, plus the unit tests). Run the two schemes separately, because both apps share a bundle ID and would replace each other on the simulator.
+
 Status is tied to the specification IDs. “Implemented — not run” means a test exists but has not been built or executed in this environment. UI tests use an in-memory SwiftData store, isolated UserDefaults suite, fixed clock and reusable `UITestFixtureCatalog` seeds.
 
 | ID | Status | Notes |

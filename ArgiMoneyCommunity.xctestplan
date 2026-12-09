@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "7B1E6C52-3F0A-4D8E-9C21-5A6F4E2D1B90",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:ArgiMoney.xcodeproj",
+        "identifier" : "DC8D186F3053257E00AF5582",
+        "name" : "ArgiMoneyUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

@@ -36,6 +36,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A00000000000000000000014 /* ArgiMoneyPremiumUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ArgiMoneyPremiumUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0000000000000000000001A /* ArgiMoneyCommunity.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = ArgiMoneyCommunity.xctestplan; sourceTree = "<group>"; };
 		DC6B43DC30A27414007BFC8C /* ArgiMoneyCommunity.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ArgiMoneyCommunity.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC8D18573053257B00AF5582 /* ArgiMoneyPremium.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ArgiMoneyPremium.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC8D18703053257E00AF5582 /* ArgiMoneyUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ArgiMoneyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -81,6 +83,16 @@
 			path = ArgiMoneyUITests;
 			sourceTree = "<group>";
 		};
+		A00000000000000000000015 /* ArgiMoneyPremiumUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ArgiMoneyPremiumUITests;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000016 /* ArgiMoneyUITestSupport */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ArgiMoneyUITestSupport;
+			sourceTree = "<group>";
+		};
 		DC8D18593053257B00AF5582 /* ArgiMoney */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -98,6 +110,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		A00000000000000000000012 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DC6B43D630A27414007BFC8C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -136,7 +155,10 @@
 			children = (
 				DC8D18593053257B00AF5582 /* ArgiMoney */,
 				A00000000000000000000001 /* ArgiMoneyUITests */,
+				A00000000000000000000015 /* ArgiMoneyPremiumUITests */,
+				A00000000000000000000016 /* ArgiMoneyUITestSupport */,
 				DCFF5BFB30A8A5DC00E0F0DE /* ArgiMoney.storekit */,
+				A0000000000000000000001A /* ArgiMoneyCommunity.xctestplan */,
 				DCFF5A1E30A3C20A00E0F0DE /* ArgiMoneyPremium.xctestplan */,
 				DCFF5A2430A3C41400E0F0DE /* ArgiMoneyPremiumTests */,
 				DC8D18F030583C9800AF5582 /* Frameworks */,
@@ -149,6 +171,7 @@
 			children = (
 				DC8D18573053257B00AF5582 /* ArgiMoneyPremium.app */,
 				DC8D18703053257E00AF5582 /* ArgiMoneyUITests.xctest */,
+				A00000000000000000000014 /* ArgiMoneyPremiumUITests.xctest */,
 				DC6B43DC30A27414007BFC8C /* ArgiMoneyCommunity.app */,
 				DCFF5A2330A3C41400E0F0DE /* ArgiMoneyPremiumTests.xctest */,
 			);
@@ -167,6 +190,30 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		A00000000000000000000010 /* ArgiMoneyPremiumUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000017 /* Build configuration list for PBXNativeTarget "ArgiMoneyPremiumUITests" */;
+			buildPhases = (
+				A00000000000000000000011 /* Sources */,
+				A00000000000000000000012 /* Frameworks */,
+				A00000000000000000000013 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DC8D18723053257E00AF5582 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A00000000000000000000015 /* ArgiMoneyPremiumUITests */,
+				A00000000000000000000016 /* ArgiMoneyUITestSupport */,
+			);
+			name = ArgiMoneyPremiumUITests;
+			packageProductDependencies = (
+			);
+			productName = ArgiMoneyPremiumUITests;
+			productReference = A00000000000000000000014 /* ArgiMoneyPremiumUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		DC6B43D430A27414007BFC8C /* ArgiMoneyCommunity */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = DC6B43D930A27414007BFC8C /* Build configuration list for PBXNativeTarget "ArgiMoneyCommunity" */;
@@ -222,11 +269,11 @@
 			buildRules = (
 			);
 			dependencies = (
-				DC8D18723053257E00AF5582 /* PBXTargetDependency */,
 				DCFF605C30B052E000E0F0DE /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A00000000000000000000001 /* ArgiMoneyUITests */,
+				A00000000000000000000016 /* ArgiMoneyUITestSupport */,
 			);
 			name = ArgiMoneyUITests;
 			packageProductDependencies = (
@@ -268,12 +315,16 @@
 				LastSwiftUpdateCheck = 2650;
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
+					A00000000000000000000010 = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = DC8D18563053257B00AF5582;
+					};
 					DC8D18563053257B00AF5582 = {
 						CreatedOnToolsVersion = 26.5;
 					};
 					DC8D186F3053257E00AF5582 = {
 						CreatedOnToolsVersion = 26.5;
-						TestTargetID = DC8D18563053257B00AF5582;
+						TestTargetID = DC6B43D430A27414007BFC8C;
 					};
 					DCFF5A2230A3C41400E0F0DE = {
 						CreatedOnToolsVersion = 26.5;
@@ -299,12 +350,20 @@
 				DC8D18563053257B00AF5582 /* ArgiMoneyPremium */,
 				DC6B43D430A27414007BFC8C /* ArgiMoneyCommunity */,
 				DC8D186F3053257E00AF5582 /* ArgiMoneyUITests */,
+				A00000000000000000000010 /* ArgiMoneyPremiumUITests */,
 				DCFF5A2230A3C41400E0F0DE /* ArgiMoneyPremiumTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		A00000000000000000000013 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DC6B43D830A27414007BFC8C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -336,6 +395,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A00000000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DC6B43D530A27414007BFC8C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -385,6 +451,46 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		A00000000000000000000018 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = D5VPZG3BF4;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jla.ArgiMoneyPremiumUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ArgiMoneyPremium;
+			};
+			name = Debug;
+		};
+		A00000000000000000000019 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = D5VPZG3BF4;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jla.ArgiMoneyPremiumUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ArgiMoneyPremium;
+			};
+			name = Release;
+		};
 		DC6B43DA30A27414007BFC8C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -664,7 +770,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = ArgiMoneyPremium;
+				TEST_TARGET_NAME = ArgiMoneyCommunity;
 			};
 			name = Debug;
 		};
@@ -684,7 +790,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = ArgiMoneyPremium;
+				TEST_TARGET_NAME = ArgiMoneyCommunity;
 			};
 			name = Release;
 		};
@@ -733,6 +839,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A00000000000000000000017 /* Build configuration list for PBXNativeTarget "ArgiMoneyPremiumUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000018 /* Debug */,
+				A00000000000000000000019 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		DC6B43D930A27414007BFC8C /* Build configuration list for PBXNativeTarget "ArgiMoneyCommunity" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

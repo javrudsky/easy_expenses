@@ -29,6 +29,7 @@ struct AudioRecordingView<VM: AudioRecordingViewModel>: View {
                                resultAmount: viewModel.totals.result,
                                showingDetail: true,
                                accessibilityPrefix: "home")
+                .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("home.monthlySummary")
 
             characterCard

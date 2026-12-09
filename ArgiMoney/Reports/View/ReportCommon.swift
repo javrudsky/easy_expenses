@@ -32,9 +32,10 @@ struct ReportPeriodPicker: View {
                             .background(selection.period == period ? theme.brandPrimary : .clear, in: Capsule())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityIdentifier("reports.period.\(period.id.rawValue.lowercased())")
+                    .accessibilityIdentifier("reports.period.\(period)")
                 }
             }
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("reports.periodSelector")
             .padding(4)
             .background(theme.cardBackground, in: Capsule())

@@ -137,12 +137,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                 headerView
                     .zIndex(1)
                 
-                ScrollView {
-                    transactionsList
-                        .padding(.horizontal, 16)
-                        .padding(.top, 4)
-                        .padding(.bottom, 20)
-                }
+                transactionsList
             }
             .background(theme.screenBackground)
             .navigationTitle("Transactions")
@@ -255,6 +250,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
         }
         .padding(.leading, 20)
         .padding(.vertical, 10)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("transactions.totalBalance")
         .background {
             RoundedRectangle(cornerRadius: 18)
@@ -299,33 +295,39 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
     // MARK: - Transactions
     
     private var transactionsList: some View {
-        LazyVStack(spacing: 12) {
+        List {
             ForEach(groupedTransactions) { group in
-                VStack(spacing: 0) {
-                    
-                    groupHeader(group)
-                    
-                    VStack(spacing: 0) {
-                        ForEach(group.transactions) { tx in
-                            transactionRow(tx)
-                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    Button(role: .destructive) {
-                                        deleteTransaction(tx)
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
-                                }
-                            
-                            Divider()
-                                .padding(.leading, 56)
+                groupHeader(group)
+                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 0, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                
+                ForEach(group.transactions) { tx in
+                    transactionRow(tx)
+                        .navigationLinkIndicatorVisibility(.hidden)
+                        .overlay(alignment: .bottom) {
+                            VStack {
+                                Divider()
+                                    .padding(.leading, 56)
+                            }
                         }
-                        .background(
-                            theme.cardBackground,
-                        )
-                    }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                deleteTransaction(tx)
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                        }
+                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(theme.cardBackground.padding(.horizontal, 16))
                 }
             }
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .environment(\.defaultMinListRowHeight, 0)
+        .contentMargins(.bottom, 20, for: .scrollContent)
         .accessibilityIdentifier("transactions.list")
     }
     

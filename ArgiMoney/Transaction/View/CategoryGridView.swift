@@ -86,8 +86,8 @@ struct CategoryGridView: View {
                                                      .presentationCompactAdaptation(.popover)
                                                      .padding()
                                 }
-                                .accessibilityIdentifier("categories.moreButton")
                             }
+                            .accessibilityIdentifier("categories.moreButton")
                             
                         }
                     }
@@ -98,8 +98,9 @@ struct CategoryGridView: View {
                 selectedColor: theme.brandPrimary,
                 isSelected: false
             ))
-            .accessibilityIdentifier("categories.picker")
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("categories.picker")
         .onAppear {
             (self.ordItems, self.moreItems) = Self.arrangeItems(value: value, items: allItems)
         }

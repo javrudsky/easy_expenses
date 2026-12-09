@@ -22,8 +22,8 @@
     {
       "target" : {
         "containerPath" : "container:ArgiMoney.xcodeproj",
-        "identifier" : "DC8D186F3053257E00AF5582",
-        "name" : "ArgiMoneyUITests"
+        "identifier" : "A00000000000000000000010",
+        "name" : "ArgiMoneyPremiumUITests"
       }
     }
   ],

@@ -60,9 +60,18 @@ struct TransactionsPage {
     var searchField: XCUIElement { app.textFields["transactions.searchField"] }
     var totalBalance: XCUIElement { app.descendants(matching: .any)["transactions.totalBalance"] }
     var list: XCUIElement { app.descendants(matching: .any)["transactions.list"] }
+    var resultTotal: XCUIElement { app.descendants(matching: .any)["transactions.resultTotal"] }
+    var incomeTotal: XCUIElement { app.descendants(matching: .any)["transactions.incomeTotal"] }
+    var expenseTotal: XCUIElement { app.descendants(matching: .any)["transactions.expenseTotal"] }
 
     func open() {
         app.tabBars.buttons["Transactions"].tap()
+    }
+
+    /// The income and expense totals are only rendered once the monthly card is expanded.
+    func expandMonthlySummary() {
+        resultTotal.tap()
+        XCTAssertTrue(UIWait.exists(incomeTotal))
     }
 
     func row(id: String) -> XCUIElement {
