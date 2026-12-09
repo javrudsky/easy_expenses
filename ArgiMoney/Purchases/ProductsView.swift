@@ -47,7 +47,7 @@ struct PremiumProductRow: View {
             }
         }
         .padding(12)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .background(theme.listRowBackground, in: RoundedRectangle(cornerRadius: 16))
     }
 }
 

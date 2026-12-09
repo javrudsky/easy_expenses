@@ -11,13 +11,12 @@ import SwiftUI
 struct MonthlyBalanceView: View {
     
     @Environment(\.theme) private var theme
-    var inAudioRecordig = true
+    var inAudioRecording = true
     var incomeAmount: Decimal
     var expensesAmount: Decimal
     var resultAmount: Decimal
     @State var showingDetail = false
     var accessibilityPrefix: String = "balance"
-    
     
     var body: some View {
         VStack {
@@ -30,9 +29,8 @@ struct MonthlyBalanceView: View {
             .frame(height: 40)
             .background(
                 RoundedRectangle(cornerRadius: 18)
-                    .fill(theme.faintBrandBackground)
+                    .fill(theme.charCardBackground)
             )
-
             
             if showingDetail {
                 HStack(spacing: 12) {
@@ -69,7 +67,7 @@ struct MonthlyBalanceView: View {
         )
         .overlay {
             RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(theme.separator.opacity(0.8))
+                .strokeBorder(theme.brandPrimary.opacity(0.4))
         }
     }
     
@@ -162,7 +160,7 @@ struct MonthlyBalanceView: View {
     }
 
     private var headerTitle: String {
-        if inAudioRecordig {
+        if inAudioRecording {
             return String(localized: "This Month")
         }
         return "\(month) \(year)"

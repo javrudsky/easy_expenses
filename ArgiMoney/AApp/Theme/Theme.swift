@@ -39,6 +39,7 @@ struct Theme {
     var accentLightNegative: Color
     var statusWarning: Color
     var statusCaution: Color
+    var accentContrast: Color
 
     // MARK: - Components
     var micIdleBackground: Color
@@ -80,6 +81,7 @@ struct Theme {
         accentLightNegative = Theme.color("AccentLightNegative", Color.red, name)
         statusWarning = Theme.color("StatusWarning", Color.orange, name)
         statusCaution = Theme.color("StatusCaution", Color.yellow, name)
+        accentContrast = Theme.color("AccentContrast", Color.orange, name)
 
         micIdleBackground = Theme.color("MicIdleBg", .blue.opacity(0.15), name)
         micRecordingBackground = Theme.color("MicRecordingBg", .red.opacity(0.20), name)

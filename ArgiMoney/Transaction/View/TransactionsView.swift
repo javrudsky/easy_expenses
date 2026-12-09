@@ -116,11 +116,11 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
         VStack(spacing: 8) {
             totalBalanceCard
             MonthlyBalanceView(
-                inAudioRecordig: false,
+                inAudioRecording: false,
                 incomeAmount: monthlyIncome,
                               expensesAmount: monthlyExpenses,
                               resultAmount: monthlyResult,
-                              showingDetail: true,
+                              showingDetail: false,
                               accessibilityPrefix: "transactions")
             searchAndFilter
         }
@@ -131,8 +131,6 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
     }
     
     // MARK: - Body
-    
-    
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -255,18 +253,17 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
 
             }
         }
-//        .padding(.horizontal, 20)
         .padding(.leading, 20)
-        .padding(.vertical, 14)
+        .padding(.vertical, 10)
         .accessibilityIdentifier("transactions.totalBalance")
         .background {
             RoundedRectangle(cornerRadius: 18)
-                .fill(theme.faintBrandBackground)
+                .fill(theme.charCardBackground)
         }
         .overlay {
             RoundedRectangle(cornerRadius: 18)
                 .strokeBorder(
-                    theme.separator.opacity(0.8),
+                    theme.brandPrimary.opacity(0.4),
                     lineWidth: 1.0
                 )
         }
@@ -286,12 +283,13 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("transactions.searchField")
             }
-            .padding(.horizontal, 14)
-            .frame(height: 38)
-            .background(
-                theme.cardBackground,
-                in: Capsule()
-            )
+            .safeAreaPadding(.horizontal)
+                .padding(.vertical)
+                .background(.thinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18.0)
+                        .stroke(theme.separator, lineWidth: 1)
+                }
             
             Menu {
                 Picker("Filter", selection: $selectedFilter) {
@@ -349,13 +347,14 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
             Text(group.date, format: grouping == .day
                  ? .dateTime.day().month(.wide).year()
                  : .dateTime.month(.wide).year())
-            .font(.caption)
+//            .font(.caption)
+            .font(.headline)
             .foregroundStyle(theme.textSecondary)
             
             Spacer()
             
             Text(currency(group.balance))
-                .font(.caption.weight(.medium))
+                .font(.default.weight(.regular))
                 .foregroundStyle(
                     group.balance >= 0 ? theme.accentPositive : theme.accentNegative
                 )
@@ -364,7 +363,7 @@ struct TransactionsView<VM: TransactionsViewModel>: View {
         .padding(.vertical, 8)
         .background(
             theme.faintBrandBackground,
-            in: RoundedRectangle(cornerRadius: 12)
+            in: RoundedRectangle(cornerRadius: 18)
         )
         .padding(.bottom, 4)
     }
