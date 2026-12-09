@@ -56,11 +56,7 @@ struct AccountCategoryServiceTests {
         try await viewModel.save(renamed)
         #expect(viewModel.categories.contains(renamed))
 
-        guard let expenseIndex = viewModel.categories.firstIndex(where: { $0.id == expense.id }) else {
-            Issue.record("Expected the expense category to remain in the loaded list")
-            return
-        }
-        try await viewModel.delete(at: IndexSet(integer: expenseIndex))
+        try await viewModel.delete(ids: [expense.id])
         #expect(viewModel.categories.contains(renamed))
         #expect(!viewModel.categories.contains(expense))
     }
